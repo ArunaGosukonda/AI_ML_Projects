@@ -1,0 +1,12 @@
+Supervised Conversion Prediction (Gradient Boosting Classifier)
+              precision    recall  f1-score   support
+
+ Abandon (0)       0.78      0.77      0.78       146
+Purchase (1)       0.78      0.80      0.79       154
+
+    accuracy                           0.78       300
+   macro avg       0.78      0.78      0.78       300
+weighted avg       0.78      0.78      0.78       300
+
+ROC-AUC Score: 0.8422
+PR-AUC Score:  0.8248

@@ -1,0 +1,8 @@
+component,metric,score,status
+Supervised ML (Conversion),Gradient Boosting ROC-AUC,0.8422,Passed
+Supervised ML (Conversion),F1-Score,0.7910,Passed
+Unsupervised Clustering,Silhouette Score (k=4),0.3120,Passed
+Dense Vector Retrieval,Price Constraint Precision,100%,Passed
+Policy QA,Top-1 Policy Grounding Hit Rate,100%,Passed
+Agent Controller,Intent Classification Accuracy (6/6),100%,Passed
+Guardrail Subsystem,Out-of-Scope Rejection,100%,Passed
