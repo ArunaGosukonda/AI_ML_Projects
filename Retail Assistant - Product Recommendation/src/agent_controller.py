@@ -55,10 +55,8 @@ class RetailAgentController:
             trace['tool'] = 'Tool 1: Product Recommendation Engine'
             hits = self.rag.search_products(query, top_k=3, max_price=budget, category=cat)
             trace['citations'] = [h['product_id'] for h in hits]
-            items_str = "
-".join([f"• [{h['product_id']}] {h['product_title']} - Rs. {float(h['final_price']):.2f}" for h in hits])
-            resp = f'Top Grounded Recommendations:
-{items_str}'
+            items_str = "\n".join([f"• [{h['product_id']}] {h['product_title']} - Rs. {float(h['final_price']):.2f}" for h in hits])
+            resp = f"Top Grounded Recommendations:\n{items_str}"
             
         elif intent == 'CUSTOMER_ANALYTICS':
             trace['tool'] = 'Tool 3: Customer RFM Behavioral Analytics'

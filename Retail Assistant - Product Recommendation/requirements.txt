@@ -13,6 +13,9 @@ sentence-transformers>=2.2.2
 faiss-cpu>=1.7.4
 google-generativeai>=0.4.0
 
+# Web Application & Interactive UI
+streamlit>=1.30.0
+
 # Environment & Utilities
 tqdm>=4.65.0
 jupyter>=1.0.0
