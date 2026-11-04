@@ -11,6 +11,11 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 
+# Ensure project root is in sys.path for robust module discovery in cloud
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+if BASE_DIR not in sys.path:
+    sys.path.insert(0, BASE_DIR)
+
 # Set page configuration
 st.set_page_config(
     page_title="Retail Assistant - Product Recommendation",
