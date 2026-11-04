@@ -197,6 +197,19 @@ with st.sidebar:
     - **RFM Segmentation:** K-Means ($k=4$, Sil 0.312)
     - **Guardrails:** Domain Out-of-Scope Rejection
     """)
+    
+    # Download Presentation (.pptx)
+    pptx_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Retail_Assistant_Presentation.pptx")
+    if os.path.exists(pptx_path):
+        st.markdown("---")
+        with open(pptx_path, "rb") as f:
+            st.download_button(
+                label="📥 Download Deck (.pptx)",
+                data=f.read(),
+                file_name="Retail_Assistant_Presentation.pptx",
+                mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                use_container_width=True
+            )
 
 # ---------------------------------------------------------
 # View 1: 🤖 AI Assistant (RAG Chat)
