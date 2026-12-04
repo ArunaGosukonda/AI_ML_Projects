@@ -14,6 +14,7 @@ Repository containing machine learning, deep learning, and generative AI project
 | 4 | [FashionMNIST](./FashionMNIST) | **Fashion-MNIST Generative Modelling**: Deep generative models implemented in PyTorch (Denoising Autoencoder, Variational Autoencoder, Conditional GAN, and StyleGAN-lite with AdaIN) for image reconstruction, latent space learning, adversarial generation, and style transfer. | Python, PyTorch, Torchvision, Matplotlib |
 | 5 | [RAGApplication](./RAGApplication) | **Conversational RAG over Knowledge Pack**: End-to-end grounded question-answering pipeline with FAISS dense retrieval, multi-turn conversation memory, inline citations, OFAT chunking/embedding/prompt ablations, and automated rubric evaluation. | Python, LangChain, FAISS, SentenceTransformers, OpenAI, Tiktoken |
 | 6 | [AgenticPolicyAssistant](./AgenticPolicyAssistant) | **Agentic Policy Assistant**: Stateful ReAct tool-calling agent orchestrated with LangGraph (`plan` → `memory_read` → `agent_answer` → `critic` → `memory_write` → `stop`), featuring FAISS semantic retrieval, AST-sandboxed calculations, soft bad-ID recovery, verified-fact memory, and automated critic evaluation. | Python, LangGraph, LangChain, FAISS, Pydantic, PyTest |
+| 7 | [ReliableRetailAssistant](./ReliableRetailAssistant) | **Reliable Retail Assistant (Text RAG + Multimodal RAG)**: Production-minded dual-mode retail assistant supporting grounded text RAG and vision-to-text multimodal product discovery (`image → query → FAISS retrieval`), with Pydantic schema enforcement, `max_steps` budgets, negative-constraint filtering, observability traces, and an automated evaluation harness. | Python, OpenAI (Text + Vision), FAISS, Pydantic, Pandas |
 
 ---
 
@@ -32,6 +33,9 @@ AI_ML_Projects/
 ├── RAGApplication/                              # Conversational RAG pipeline & benchmark evaluation
 │   ├── MacHelp/                                 # Source PDF knowledge pack
 │   └── Results/                                 # Experiment telemetry logs (.jsonl/.csv) & rubric scores
+├── ReliableRetailAssistant/                     # Dual-mode Text + Multimodal RAG retail assistant
+│   ├── data/                                    # 35-item multi-category product catalog (.json)
+│   └── demo_outputs/                            # Grounded text/multimodal JSON outputs & observability logs
 └── Retail_Assistant_Product_Recommendation/     # Intelligent Retail Decision Assistant Capstone
     ├── data/                                    # Raw & processed interaction datasets
     ├── notebooks/                               # Phase 1 to 5 modular development notebooks

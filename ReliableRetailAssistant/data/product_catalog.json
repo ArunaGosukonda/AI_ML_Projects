@@ -1,0 +1,317 @@
+[
+  {
+    "id": "PROD-SHOE-01",
+    "name": "Nike Air Zoom Pegasus 40",
+    "category": "Running Shoes",
+    "brand": "Nike",
+    "price": 89.99,
+    "specs": "Weight: 285g, Heel drop: 10mm, React foam midsole, engineered mesh upper, rubber waffle outsole",
+    "description": "Versatile daily running shoes for road runners, lightweight responsive cushioning under ."
+  },
+  {
+    "id": "PROD-SHOE-02",
+    "name": "Brooks Ghost 15",
+    "category": "Running Shoes",
+    "brand": "Brooks",
+    "price": 109.99,
+    "specs": "Weight: 286g, Heel drop: 12mm, DNA LOFT v2 cushioning, engineered air mesh upper, segmented crash pad",
+    "description": "Smooth balanced ride running shoes with plush cushioning and neutral support."
+  },
+  {
+    "id": "PROD-SHOE-03",
+    "name": "Saucony Cohesion 16",
+    "category": "Running Shoes",
+    "brand": "Saucony",
+    "price": 54.99,
+    "specs": "Weight: 258g, Heel drop: 12mm, VERSARUN cushioning, durable rubber outsole, breathable upper",
+    "description": "Budget-friendly performance road running shoes with responsive shock absorption under ."
+  },
+  {
+    "id": "PROD-SHOE-04",
+    "name": "Asics Gel-Kayano 30",
+    "category": "Running Shoes",
+    "brand": "Asics",
+    "price": 139.99,
+    "specs": "Weight: 303g, Heel drop: 10mm, 4D GUIDANCE SYSTEM, PureGEL technology, FF BLAST PLUS ECO",
+    "description": "Premium stability running shoes engineered for distance running and overpronation control."
+  },
+  {
+    "id": "PROD-SHOE-05",
+    "name": "Adidas Ultraboost Light",
+    "category": "Running Shoes",
+    "brand": "Adidas",
+    "price": 149.99,
+    "specs": "Weight: 299g, Heel drop: 10mm, Light BOOST midsole, Primeknit+ textile upper, Continental rubber",
+    "description": "High-cushion road running shoes offering extreme energy return and sock-like comfort."
+  },
+  {
+    "id": "PROD-SHOE-06",
+    "name": "Puma Velocity Nitro 2",
+    "category": "Running Shoes",
+    "brand": "Puma",
+    "price": 79.99,
+    "specs": "Weight: 257g, Heel drop: 8mm, NITRO foam cushioning, PUMAGRIP high-traction outsole, reflective trims",
+    "description": "Lightweight, durable all-distance running shoes under  with excellent wet-surface traction."
+  },
+  {
+    "id": "PROD-PHON-01",
+    "name": "Samsung Galaxy S24",
+    "category": "Smartphones",
+    "brand": "Samsung",
+    "price": 799.99,
+    "specs": "6.2-inch Dynamic AMOLED 2X, Snapdragon 8 Gen 3, 8GB RAM, 128GB Storage, 4000mAh, Fast Wireless Charging 2.0 (15W)",
+    "description": "Flagship Android phone with Galaxy AI features and high-speed wireless charging."
+  },
+  {
+    "id": "PROD-PHON-02",
+    "name": "Google Pixel 7a",
+    "category": "Smartphones",
+    "brand": "Google",
+    "price": 449.99,
+    "specs": "6.1-inch OLED 90Hz, Google Tensor G2, 8GB RAM, 128GB Storage, 4385mAh battery, Wireless charging: Yes (Qi wireless 7.5W)",
+    "description": "Affordable flagship camera smartphone with built-in wireless charging support under ."
+  },
+  {
+    "id": "PROD-PHON-03",
+    "name": "Motorola Moto G Power 5G",
+    "category": "Smartphones",
+    "brand": "Motorola",
+    "price": 279.99,
+    "specs": "6.7-inch FHD+ 120Hz, MediaTek Dimensity 7020, 8GB RAM, 128GB, 5000mAh, Wireless charging: Yes (15W wireless)",
+    "description": "Budget 5G smartphone with 2-day battery life and wireless charging capability under ."
+  },
+  {
+    "id": "PROD-PHON-04",
+    "name": "OnePlus 12R",
+    "category": "Smartphones",
+    "brand": "OnePlus",
+    "price": 499.99,
+    "specs": "6.78-inch AMOLED 120Hz, Snapdragon 8 Gen 2, 16GB RAM, 256GB, 5500mAh, 80W SUPERVOOC wired, Wireless charging: No",
+    "description": "Performance powerhouse smartphone with hyper-fast wired charging, no wireless charging."
+  },
+  {
+    "id": "PROD-PHON-05",
+    "name": "Apple iPhone 15",
+    "category": "Smartphones",
+    "brand": "Apple",
+    "price": 729.99,
+    "specs": "6.1-inch Super Retina XDR, A16 Bionic, 128GB, Dynamic Island, MagSafe wireless charging up to 15W, Qi2 wireless charging",
+    "description": "Modern iOS smartphone with USB-C, 48MP main camera, and MagSafe wireless charging."
+  },
+  {
+    "id": "PROD-PHON-06",
+    "name": "Samsung Galaxy A54 5G",
+    "category": "Smartphones",
+    "brand": "Samsung",
+    "price": 349.99,
+    "specs": "6.4-inch Super AMOLED 120Hz, Exynos 1380, 6GB RAM, 128GB, 5000mAh battery, 25W wired, Wireless charging: No",
+    "description": "Durable mid-range 5G phone with vivid display and water resistance, wired charging only."
+  },
+  {
+    "id": "PROD-LAPT-01",
+    "name": "Acer Nitro V 15 Gaming Laptop",
+    "category": "Laptops",
+    "brand": "Acer",
+    "price": 779.99,
+    "specs": "15.6-inch FHD 144Hz, Intel Core i5-13420H, Dedicated GPU: NVIDIA GeForce RTX 4050 6GB, 16GB DDR5, 512GB PCIe Gen 4 SSD",
+    "description": "Affordable dedicated GPU gaming laptop under  with ray-tracing support and high-refresh screen."
+  },
+  {
+    "id": "PROD-LAPT-02",
+    "name": "Lenovo LOQ 15 Gaming Laptop",
+    "category": "Laptops",
+    "brand": "Lenovo",
+    "price": 899.99,
+    "specs": "15.6-inch FHD 144Hz, AMD Ryzen 7 7435HS, Dedicated GPU: NVIDIA GeForce RTX 4060 8GB, 16GB RAM, 512GB SSD",
+    "description": "High-performance gaming laptop with dedicated RTX 4060 GPU and AI Engine+ under ."
+  },
+  {
+    "id": "PROD-LAPT-03",
+    "name": "ASUS ROG Strix G16",
+    "category": "Laptops",
+    "brand": "ASUS",
+    "price": 1399.99,
+    "specs": "16-inch FHD+ 165Hz, Intel Core i7-13650HX, Dedicated GPU: NVIDIA GeForce RTX 4060, 16GB DDR5, 1TB SSD",
+    "description": "Pro esports gaming laptop with advanced cooling and high-end dedicated GPU over ."
+  },
+  {
+    "id": "PROD-LAPT-04",
+    "name": "Apple MacBook Air 13-inch M2",
+    "category": "Laptops",
+    "brand": "Apple",
+    "price": 899.99,
+    "specs": "13.6-inch Liquid Retina, Apple M2 chip 8-core CPU / 8-core integrated GPU, 8GB Unified Memory, 256GB SSD, Fanless",
+    "description": "Ultra-thin lightweight productivity laptop with up to 18 hours battery life, integrated GPU."
+  },
+  {
+    "id": "PROD-LAPT-05",
+    "name": "Dell Inspiron 15 3520",
+    "category": "Laptops",
+    "brand": "Dell",
+    "price": 479.99,
+    "specs": "15.6-inch FHD 120Hz, Intel Core i5-1235U, Integrated Intel Iris Xe Graphics, 16GB DDR4, 512GB SSD",
+    "description": "Reliable everyday home and office laptop with integrated graphics under ."
+  },
+  {
+    "id": "PROD-LAPT-06",
+    "name": "HP Victus 15 Gaming Laptop",
+    "category": "Laptops",
+    "brand": "HP",
+    "price": 699.99,
+    "specs": "15.6-inch FHD 144Hz, AMD Ryzen 5 7535HS, Dedicated GPU: NVIDIA GeForce RTX 2050 4GB, 8GB DDR5, 512GB SSD",
+    "description": "Budget entry-level gaming laptop with dedicated NVIDIA graphics under ."
+  },
+  {
+    "id": "PROD-HEAD-01",
+    "name": "Anker Soundcore Space One",
+    "category": "Audio",
+    "brand": "Anker",
+    "price": 79.99,
+    "specs": "40mm dynamic drivers, Active Noise Cancelling (ANC): Up to 98% reduction, 55-hour battery life, LDAC Hi-Res audio",
+    "description": "Over-ear wireless headphones with active noise cancellation under  for daily commuting."
+  },
+  {
+    "id": "PROD-HEAD-02",
+    "name": "Sony WH-CH720N",
+    "category": "Audio",
+    "brand": "Sony",
+    "price": 129.99,
+    "specs": "Integrated Processor V1, Active Noise Cancelling (ANC): Dual Noise Sensor, 35-hour battery, lightweight 192g, Multipoint",
+    "description": "Comfortable over-ear noise-cancelling headphones featuring Sony active noise cancellation under ."
+  },
+  {
+    "id": "PROD-HEAD-03",
+    "name": "Sony WH-1000XM5",
+    "category": "Audio",
+    "brand": "Sony",
+    "price": 349.99,
+    "specs": "Dual processors, 8 microphones, Industry-leading Active Noise Cancelling (ANC), 30-hour battery, Speak-to-Chat",
+    "description": "Premium flagship noise-cancelling headphones with studio-grade sound and auto-ANC optimizer."
+  },
+  {
+    "id": "PROD-HEAD-04",
+    "name": "JBL Tune 510BT",
+    "category": "Audio",
+    "brand": "JBL",
+    "price": 39.99,
+    "specs": "32mm drivers, JBL Pure Bass sound, 40-hour battery, Bluetooth 5.0, Active Noise Cancelling: No",
+    "description": "Budget wireless on-ear headphones with punchy bass and long battery life without ANC."
+  },
+  {
+    "id": "PROD-HEAD-05",
+    "name": "Bose QuietComfort 45",
+    "category": "Audio",
+    "brand": "Bose",
+    "price": 229.99,
+    "specs": "TriPort acoustic architecture, Quiet and Aware Modes, Active Noise Cancelling (ANC), 22-hour battery, USB-C",
+    "description": "Legendary acoustic noise cancelling headphones engineered for all-day comfort and silence."
+  },
+  {
+    "id": "PROD-WATC-01",
+    "name": "Garmin Forerunner 55",
+    "category": "Wearables",
+    "brand": "Garmin",
+    "price": 199.99,
+    "specs": "Waterproof rating: 5 ATM (50 meters swim-rated), Built-in GPS, Elevate optical heart rate sensor, 2-week battery",
+    "description": "Dedicated waterproof GPS running smartwatch with training metrics and continuous heart rate tracking."
+  },
+  {
+    "id": "PROD-WATC-02",
+    "name": "Amazfit Bip 5",
+    "category": "Wearables",
+    "brand": "Amazfit",
+    "price": 79.99,
+    "specs": "1.91-inch display, IP68 water-resistant, 4-satellite GPS, 24-hour heart rate and SpO2 tracking, 10-day battery",
+    "description": "Affordable fitness smartwatch with large screen, health monitoring, and splash-proof durability under ."
+  },
+  {
+    "id": "PROD-WATC-03",
+    "name": "Apple Watch SE (2nd Gen)",
+    "category": "Wearables",
+    "brand": "Apple",
+    "price": 239.99,
+    "specs": "Retina display, Water resistant 50m (swim-proof), Optical heart sensor, Crash Detection, Workout app",
+    "description": "Versatile swim-proof smartwatch with fitness tracking and heart health notifications."
+  },
+  {
+    "id": "PROD-WATC-04",
+    "name": "Samsung Galaxy Watch 6",
+    "category": "Wearables",
+    "brand": "Samsung",
+    "price": 269.99,
+    "specs": "Sapphire crystal, 5ATM + IP68 waterproof, BioActive sensor (ECG, HR, BIA), Sleep coaching",
+    "description": "Advanced Android smartwatch with waterproof build, body composition analysis, and running metrics."
+  },
+  {
+    "id": "PROD-WATC-05",
+    "name": "Fitbit Charge 6",
+    "category": "Wearables",
+    "brand": "Fitbit",
+    "price": 139.99,
+    "specs": "Water resistant to 50m, Built-in GPS, 40+ exercise modes, ECG app, EDA sensor for stress, 7-day battery",
+    "description": "Slim waterproof fitness tracker with accurate heart rate tracking and Google integration."
+  },
+  {
+    "id": "PROD-MONI-01",
+    "name": "Dell 27-inch 4K UHD Monitor (S2721QS)",
+    "category": "Monitors",
+    "brand": "Dell",
+    "price": 279.99,
+    "specs": "27-inch IPS, 3840x2160 4K UHD, HDR10, AMD FreeSync, 99% sRGB, Height-adjustable stand",
+    "description": "Crisp 4K productivity monitor with ultra-thin bezels and wide color coverage for home offices."
+  },
+  {
+    "id": "PROD-MONI-02",
+    "name": "LG UltraGear 27GL83A-B Gaming Monitor",
+    "category": "Monitors",
+    "brand": "LG",
+    "price": 249.99,
+    "specs": "27-inch QHD (2560x1440) IPS, 144Hz refresh rate, 1ms response time, NVIDIA G-SYNC compatible",
+    "description": "Fast IPS QHD gaming monitor with ultra-low latency and smooth motion clarity."
+  },
+  {
+    "id": "PROD-ACCS-01",
+    "name": "Logitech MX Master 3S Wireless Mouse",
+    "category": "Accessories",
+    "brand": "Logitech",
+    "price": 99.99,
+    "specs": "8000 DPI Darkfield sensor, Quiet Clicks, MagSpeed electromagnetic scrolling, USB-C rechargeable",
+    "description": "Ergonomic precision wireless mouse for productivity and cross-computer workflow under ."
+  },
+  {
+    "id": "PROD-ACCS-02",
+    "name": "Keychron K2 Pro Mechanical Keyboard",
+    "category": "Accessories",
+    "brand": "Keychron",
+    "price": 89.99,
+    "specs": "75% compact layout, QMK/VIA programmable, Hot-swappable red switches, Bluetooth 5.1 & Type-C",
+    "description": "Wireless custom mechanical keyboard with tactile typing experience and Mac/Windows support."
+  },
+  {
+    "id": "PROD-ACCS-03",
+    "name": "Anker 737 Power Bank (PowerCore 24K)",
+    "category": "Accessories",
+    "brand": "Anker",
+    "price": 109.99,
+    "specs": "24,000mAh capacity, 140W max two-way fast charging, Smart digital display, 2x USB-C + 1x USB-A",
+    "description": "High-capacity portable laptop and smartphone charger capable of charging MacBooks at full speed."
+  },
+  {
+    "id": "PROD-BACK-01",
+    "name": "Osprey Daylite Plus Commuter Backpack",
+    "category": "Bags & Luggage",
+    "brand": "Osprey",
+    "price": 74.99,
+    "specs": "20L volume, padded laptop sleeve up to 15-inch, breathable mesh backpanel, dual water bottle pockets",
+    "description": "Durable lightweight daypack suitable for everyday commute, hiking, and travel under ."
+  },
+  {
+    "id": "PROD-TABL-01",
+    "name": "Apple iPad 10th Gen",
+    "category": "Tablets",
+    "brand": "Apple",
+    "price": 349.99,
+    "specs": "10.9-inch Liquid Retina, A14 Bionic, 64GB, Wi-Fi 6, 12MP Ultra Wide front camera, Touch ID, USB-C",
+    "description": "All-screen colorfully redesigned iPad for drawing, studying, streaming, and casual productivity."
+  }
+]
