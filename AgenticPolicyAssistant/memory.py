@@ -60,8 +60,11 @@ class SemanticVerifiedMemory:
 
     def _persist_fact(self, fact: VerifiedFact) -> None:
         """Appends a single verified fact to storage."""
-        with open(self.storage_path, "a", encoding="utf-8") as f:
-            f.write(fact.model_dump_json() + "\n")
+        try:
+            with open(self.storage_path, "a", encoding="utf-8") as f:
+                f.write(fact.model_dump_json() + "\n")
+        except OSError:
+            pass
 
     def _rebuild_index(self) -> None:
         """Rebuilds the FAISS vector index from stored facts."""
@@ -157,8 +160,11 @@ class SemanticVerifiedMemory:
         """Clears memory storage (useful for fresh benchmark evaluations)."""
         self.facts = []
         self.vectorstore = None
-        if self.storage_path.exists():
-            self.storage_path.unlink()
+        try:
+            if self.storage_path.exists():
+                self.storage_path.unlink()
+        except OSError:
+            pass
 
     def count(self) -> int:
         return len(self.facts)

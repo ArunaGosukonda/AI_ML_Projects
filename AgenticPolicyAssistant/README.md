@@ -1,6 +1,8 @@
 # Agentic Policy Assistant — Stateful ReAct Agent with LangGraph & Semantic Memory
 
-A deterministic, production-grade **ReAct tool-calling policy assistant** orchestrating corporate policy search, document retrieval, AST-sandboxed calculation, critic verification, and semantic memory using **LangGraph**, **LangChain**, and **FAISS**.
+**Live Interactive Web App:** [https://policy-agent-ai.streamlit.app](https://policy-agent-ai.streamlit.app)
+
+A deterministic, production-grade **ReAct tool-calling policy assistant** orchestrating corporate policy search, document retrieval, AST-sandboxed calculation, critic verification, and semantic memory using **LangGraph**, **LangChain**, **FAISS**, and **Streamlit**.
 
 ---
 
@@ -108,7 +110,12 @@ pip install -r requirements.txt
 
 *(Optional)* Set `OPENAI_API_KEY` in `.env` to run with live `gpt-4o-mini`; otherwise the deterministic local engine and embeddings run 100% offline.
 
-### 2. CLI Commands
+### 2. Launch Interactive Streamlit Web App
+```bash
+streamlit run app.py
+```
+
+### 3. CLI Commands
 ```bash
 # Run a single policy query with step-by-step trace
 python app.py --query "What is our remote work limit? Cite and quote."
