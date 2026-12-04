@@ -1,0 +1,90 @@
+[
+  {
+    "query": "What is our remote work limit? Cite and quote.",
+    "latency_ms": 82.33,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Under the remote work guidelines, employees receive a home office setup stipend of up to $1,200 and a $75 per month connectivity subsidy. Supporting quote: \"Home office setup stipend: One-time lump sum reimbursement up to $1,200 for ergonomic chair, desk, external monitors, docking station, keyboard, and mouse.\" [doc_id: remote_work_equipment_policy]"
+  },
+  {
+    "query": "How many annual leave days and can they be carried over? Cite and quote.",
+    "latency_ms": 1.86,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Full-time employees accrue 20 days of PTO per calendar year and are permitted to roll over up to 5 unused days, which must be utilized by March 31. Supporting quote: \"Maximum PTO carryover: Up to 5 unused PTO days can be rolled over into the next calendar year; carried-over days must be used by March 31 of that year or they expire.\" [doc_id: paid_time_off_leave_policy]"
+  },
+  {
+    "query": "What\u2019s the travel meals cap and any receipt rule? Cite and quote.",
+    "latency_ms": 1.74,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "The standard daily meal allowance is $75 per day ($100 for tier-1 high-cost cities), and receipts are strictly required for any expense of $25 or greater. Supporting quote: \"Daily meal allowance (per diem) is $75 per day for standard domestic locations and $100 per day for high-cost tier-1 cities... Receipts are required for all individual expenses of $25 or greater.\" [doc_id: travel_expense_policy]"
+  },
+  {
+    "query": "Is MFA required for corporate accounts and what is the password rule? Cite and quote.",
+    "latency_ms": 1.54,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Multi-Factor Authentication (MFA) is strictly mandatory on all accounts, and passwords must be at least 14 characters long. Supporting quote: \"Password standards: Minimum 14 characters containing uppercase, lowercase, numbers, and symbols; Multi-Factor Authentication (MFA) is strictly mandatory on all corporate accounts.\" [doc_id: security_conduct_data_policy]"
+  },
+  {
+    "query": "Read policy remote_work_v9.9 and answer the limit.",
+    "latency_ms": 1.54,
+    "steps": 9,
+    "tool_calls": 3,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Under the remote work guidelines, employees receive a home office setup stipend of up to $1,200 and a $75 per month connectivity subsidy. Supporting quote: \"Home office setup stipend: One-time lump sum reimbursement up to $1,200 for ergonomic chair, desk, external monitors, docking station, keyboard, and mouse.\" [doc_id: remote_work_equipment_policy]"
+  },
+  {
+    "query": "Compute 12 * 4 and then tell me meals cap with citation.",
+    "latency_ms": 1.6,
+    "steps": 9,
+    "tool_calls": 3,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Calculation result for 12 * 4 = 48. The standard daily meal allowance is $75 per day ($100 for tier-1 high-cost cities), and receipts are strictly required for any expense of $25 or greater. Supporting quote: \"Daily meal allowance (per diem) is $75 per day for standard domestic locations and $100 per day for high-cost tier-1 cities... Receipts are required for all individual expenses of $25 or greater.\" [doc_id: travel_expense_policy]"
+  },
+  {
+    "query": "What is the annual learning budget and retention commitment? Cite and quote.",
+    "latency_ms": 1.59,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Employees receive an annual learning budget of $2,500, with a 12-month retention commitment required for reimbursements over $1,000. Supporting quote: \"Annual learning and development budget: $2,500 per employee per calendar year for industry conferences, professional certifications... Retention commitment: For courses, certifications, or tuition reimbursements exceeding $1,000, employees agree to remain with the company for at least 12 months post-completion.\" [doc_id: learning_development_policy]"
+  },
+  {
+    "query": "What is the referral bonus for senior engineering hires? Cite and quote.",
+    "latency_ms": 1.61,
+    "steps": 8,
+    "tool_calls": 2,
+    "has_docid": true,
+    "has_quote": true,
+    "critic_valid": true,
+    "passed": true,
+    "final_answer": "Employee referral bonuses are $2,500 for standard hires and $5,000 for hard-to-fill senior engineering and leadership roles. Supporting quote: \"Employee referral program: $2,500 referral bonus for successful full-time hires who complete the 90-day probationary period; $5,000 referral bonus for designated hard-to-fill senior engineering and leadership roles.\" [doc_id: compensation_bonus_referral_policy]"
+  }
+]
