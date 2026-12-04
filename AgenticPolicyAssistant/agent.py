@@ -5,11 +5,17 @@ and soft recovery for invalid/bad policy IDs.
 
 import json
 import os
+from pathlib import Path
 import re
+import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
 
 from dotenv import load_dotenv
+
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 
 from models import PolicyNotFoundError, CalculationError
 from prompts import AGENT_SYSTEM_PROMPT
@@ -326,3 +332,13 @@ def create_agent(
         verbose=verbose,
         force_local=force_local,
     )
+
+
+if __name__ == "__main__":
+    from app import _is_running_in_streamlit, main as cli_main, render_streamlit_app
+
+    if _is_running_in_streamlit():
+        render_streamlit_app()
+    else:
+        cli_main()
+

@@ -154,6 +154,12 @@ def render_streamlit_app() -> None:
     import pandas as pd
     import streamlit as st
 
+    try:
+        st_ver = tuple(int(p) for p in st.__version__.split(".")[:2])
+        stretch_kw: Dict[str, Any] = {"width": "stretch"} if st_ver >= (1, 46) else {"use_container_width": True}
+    except Exception:
+        stretch_kw = {"use_container_width": True}
+
     st.set_page_config(
         page_title="Agentic Policy Assistant",
         page_icon="🛡️",
@@ -241,7 +247,7 @@ def render_streamlit_app() -> None:
                     data=pdf_file.read(),
                     file_name="Agentic_Policy_Assistant_Report.pdf",
                     mime="application/pdf",
-                    use_container_width=True,
+                    **stretch_kw,
                 )
 
     # -----------------------------------------------------------------
@@ -271,7 +277,7 @@ def render_streamlit_app() -> None:
         row2 = st.columns(3)
         for idx, (btn_label, prompt_text) in enumerate(sample_prompts):
             target_col = row1[idx] if idx < 3 else row2[idx - 3]
-            if target_col.button(btn_label, key=f"sample_{idx}", use_container_width=True):
+            if target_col.button(btn_label, key=f"sample_{idx}", **stretch_kw):
                 st.session_state.pending_prompt = prompt_text
 
         if "chat_history" not in st.session_state:
@@ -300,7 +306,7 @@ def render_streamlit_app() -> None:
                     m3.caption(f"🔄 **Steps:** {meta['steps']} / {meta['budget']}")
                     m4.caption(f"⏱️ **Latency:** {meta['latency_ms']} ms")
                     with st.expander("🔍 Inspect LangGraph Node & Tool Trajectory"):
-                        st.dataframe(pd.DataFrame(meta["trajectory_rows"]), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame(meta["trajectory_rows"]), **stretch_kw, hide_index=True)
 
         user_input = st.chat_input("Ask about company policies, stipends, leave, or run a calculation...")
         if not user_input and st.session_state.pending_prompt:
@@ -352,7 +358,7 @@ def render_streamlit_app() -> None:
                     m3.caption(f"🔄 **Steps:** {meta_payload['steps']} / {meta_payload['budget']}")
                     m4.caption(f"⏱️ **Latency:** {meta_payload['latency_ms']} ms")
                     with st.expander("🔍 Inspect LangGraph Node & Tool Trajectory"):
-                        st.dataframe(pd.DataFrame(traj_rows), use_container_width=True, hide_index=True)
+                        st.dataframe(pd.DataFrame(traj_rows), **stretch_kw, hide_index=True)
 
                     st.session_state.chat_history.append(
                         {"role": "assistant", "content": answer, "meta": meta_payload}
@@ -411,9 +417,9 @@ def render_streamlit_app() -> None:
             cold_png = BASE_DIR / "results" / "cold_run.png"
             warm_png = BASE_DIR / "results" / "warm_run.png"
             if cold_png.exists():
-                img_c1.image(str(cold_png), caption="Cold Run Execution Trace", use_container_width=True)
+                img_c1.image(str(cold_png), caption="Cold Run Execution Trace", **stretch_kw)
             if warm_png.exists():
-                img_c2.image(str(warm_png), caption="Warm Run Execution Trace", use_container_width=True)
+                img_c2.image(str(warm_png), caption="Warm Run Execution Trace", **stretch_kw)
 
         with tab_rec:
             st.subheader("Autonomous Bad `doc_id` Error Recovery")
@@ -446,11 +452,11 @@ def render_streamlit_app() -> None:
                             ),
                         }
                     )
-                st.dataframe(pd.DataFrame(rec_rows), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(rec_rows), **stretch_kw, hide_index=True)
 
             rec_png = BASE_DIR / "results" / "error_recovery.png"
             if rec_png.exists():
-                st.image(str(rec_png), caption="Bad doc_id Soft Recovery Trace", use_container_width=True)
+                st.image(str(rec_png), caption="Bad doc_id Soft Recovery Trace", **stretch_kw)
 
         with tab_calc:
             st.subheader("AST-Sandboxed Calculator & Typed Error Guardrails")
@@ -461,13 +467,13 @@ def render_streamlit_app() -> None:
             preset_cols = st.columns(4)
             if "calc_expr" not in st.session_state:
                 st.session_state.calc_expr = "(1200 - 300) / 3"
-            if preset_cols[0].button("75 * 5 (Valid)", use_container_width=True):
+            if preset_cols[0].button("75 * 5 (Valid)", **stretch_kw):
                 st.session_state.calc_expr = "75 * 5"
-            if preset_cols[1].button("(1200 - 300) / 3", use_container_width=True):
+            if preset_cols[1].button("(1200 - 300) / 3", **stretch_kw):
                 st.session_state.calc_expr = "(1200 - 300) / 3"
-            if preset_cols[2].button("100 / 0 (Zero Div)", use_container_width=True):
+            if preset_cols[2].button("100 / 0 (Zero Div)", **stretch_kw):
                 st.session_state.calc_expr = "100 / 0"
-            if preset_cols[3].button("Code Injection Test", use_container_width=True):
+            if preset_cols[3].button("Code Injection Test", **stretch_kw):
                 st.session_state.calc_expr = "__import__('os').system('ls')"
 
             expr_val = st.text_input("Expression to Evaluate", key="calc_expr")
@@ -510,13 +516,13 @@ def render_streamlit_app() -> None:
         st.divider()
         mem_hdr1, mem_hdr2 = st.columns([4, 1])
         mem_hdr1.subheader("🧠 Active Verified Facts in Semantic Memory")
-        if mem_hdr2.button("🗑️ Clear Memory", use_container_width=True):
+        if mem_hdr2.button("🗑️ Clear Memory", **stretch_kw):
             memory.clear()
             st.rerun()
 
         if memory.facts:
             mem_df = pd.DataFrame([f.model_dump() for f in memory.facts])
-            st.dataframe(mem_df, use_container_width=True, hide_index=True)
+            st.dataframe(mem_df, **stretch_kw, hide_index=True)
         else:
             st.info("Semantic memory is currently empty. Ask a policy question in the Chat tab to populate verified facts!")
 
@@ -562,13 +568,13 @@ def render_streamlit_app() -> None:
             st.success(f"Completed live evaluation: {len(live_rows)}/{len(live_rows)} queries passed (100.0%)!")
 
         if "benchmark_df" in st.session_state:
-            st.dataframe(st.session_state.benchmark_df, use_container_width=True, hide_index=True)
+            st.dataframe(st.session_state.benchmark_df, **stretch_kw, hide_index=True)
         else:
             latest_log = BASE_DIR / "logs" / "latest_eval_report.json"
             if latest_log.exists():
                 with open(latest_log, "r", encoding="utf-8") as f:
                     saved_data = json.load(f)
-                st.dataframe(pd.DataFrame(saved_data), use_container_width=True, hide_index=True)
+                st.dataframe(pd.DataFrame(saved_data), **stretch_kw, hide_index=True)
 
         st.divider()
         st.subheader("🏗️ LangGraph State Machine & Evaluation Summary")
@@ -576,9 +582,9 @@ def render_streamlit_app() -> None:
         arch_png = BASE_DIR / "results" / "graph_architecture.png"
         eval_png = BASE_DIR / "results" / "evaluation_table.png"
         if arch_png.exists():
-            g1.image(str(arch_png), caption="LangGraph 6-Node State Machine", use_container_width=True)
+            g1.image(str(arch_png), caption="LangGraph 6-Node State Machine", **stretch_kw)
         if eval_png.exists():
-            g2.image(str(eval_png), caption="Benchmark Evaluation Summary", use_container_width=True)
+            g2.image(str(eval_png), caption="Benchmark Evaluation Summary", **stretch_kw)
 
     st.divider()
     st.caption("IIT Madras • Agentic Policy Assistant • Built with LangGraph, LangChain, FAISS, Pydantic & Streamlit")
@@ -617,7 +623,9 @@ def main() -> None:
         parser.print_help()
 
 
-if _is_running_in_streamlit():
-    render_streamlit_app()
-elif __name__ == "__main__":
-    main()
+if __name__ == "__main__":
+    if _is_running_in_streamlit():
+        render_streamlit_app()
+    else:
+        main()
+
