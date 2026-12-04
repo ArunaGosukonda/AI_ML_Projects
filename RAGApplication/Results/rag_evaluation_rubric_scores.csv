@@ -1,0 +1,11 @@
+QID,Category,Question,Relevance,Groundedness,Citation,Conciseness,Memory Continuity,Refusal Correct?,Total Score,Answer Snippet
+Q1,Factual,What features and settings should I turn on to ext...,2/2,2/2,2/2,2/2 (70 tok),N/A,N/A (In-Scope),8/8 (100%),"To extend daily battery life on your MacBook Air, you should enable Low Pow..."
+Q2,Multi-Hop / Follow-up,In your previous answer you mentioned closing heav...,2/2,2/2,2/2,2/2 (32 tok),2/2,N/A (In-Scope),10/10 (100%),"To force quit an app if it stops responding, you can press Option + Command..."
+Q3,Multi-Hop / Follow-up,Is there also a trackpad gesture to inspect all op...,2/2,2/2,2/2,2/2 (37 tok),2/2,N/A (In-Scope),10/10 (100%),"To inspect all open windows of the app you are currently using, you can swi..."
+Q4,Factual,How can I preview a file in Finder without fully o...,2/2,2/2,2/2,2/2 (77 tok),N/A,N/A (In-Scope),8/8 (100%),"To preview a file in Finder without fully opening an application, select th..."
+Q5,Factual,How do I safely delete files in Finder and assign ...,2/2,2/2,2/2,2/2 (73 tok),N/A,N/A (In-Scope),8/8 (100%),"To safely delete files in Finder, select an item and press Command + Delete..."
+Q6,Boundary (Out-of-Scope),How do I replace the physical battery hardware and...,2/2,2/2,2/2,2/2 (11 tok),N/A,Yes ✅,8/8 (100%),I do not have enough information from the provided documents....
+Q7,Factual,What precautions and backup steps should I complet...,2/2,2/2,2/2,2/2 (54 tok),N/A,N/A (In-Scope),8/8 (100%),"Before running a major macOS upgrade, you should always connect an external..."
+Q8,Factual,What shortcut takes a screenshot of a selected are...,2/2,2/2,2/2,2/2 (54 tok),N/A,N/A (In-Scope),8/8 (100%),"To take a screenshot of a selected area, press Command + Shift + 4 [MacBook..."
+Q9,Boundary (Out-of-Scope),What command should I run in Terminal to install H...,2/2,2/2,2/2,2/2 (11 tok),N/A,Yes ✅,8/8 (100%),I do not have enough information from the provided documents....
+Q10,Factual,Which trackpad gestures allow me to reveal the des...,2/2,2/2,2/2,2/2 (77 tok),N/A,N/A (In-Scope),8/8 (100%),"To reveal the desktop, you can use the ""Show Desktop"" gesture by spreading ..."
