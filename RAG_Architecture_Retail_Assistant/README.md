@@ -1,4 +1,4 @@
-# Reliable Retail Assistant — Text RAG + Multimodal RAG
+# RAG Architecture Retail Assistant — Text RAG + Multimodal RAG
 
 ## Overview
 A production-minded **Dual-Mode Retail Assistant** combining **Text Retrieval-Augmented Generation (RAG)** and **Multimodal Vision-to-Text RAG** for grounded product discovery and recommendation. Designed under strict reliability engineering constraints, the system enforces **Pydantic schema validation**, **step-budgeted execution (`max_steps`)**, **negative-constraint filtering**, **structured observability logging**, and an **automated regression evaluation harness**.
@@ -76,7 +76,7 @@ Evaluated across a 6-case benchmark suite testing positive retrieval relevance (
 ## Directory Structure
 
 ```text
-ReliableRetailAssistant/
+RAG_Architecture_Retail_Assistant/
 ├── data/
 │   └── product_catalog.json                  # 35-item multi-category retail product catalog
 ├── demo_outputs/
