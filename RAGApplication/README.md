@@ -1,38 +1,30 @@
-# Conversational RAG Application — Grounded Answers from a Small Knowledge Pack
+# Conversational RAG Application — MacBook Air & macOS Help Assistant
 
 ## Overview
-An end-to-end **Conversational Retrieval-Augmented Generation (RAG)** pipeline built over a curated macOS / MacBook Air Help PDF corpus. This project systematically evaluates how **chunking parameters**, **dense embedding models**, **citation-enforced prompt strategies**, and **multi-turn conversational memory** affect groundedness, citation precision, boundary refusal, token efficiency, and inference latency.
+An end-to-end **Conversational Retrieval-Augmented Generation (RAG)** application and interactive **Streamlit Web UI** built over a curated macOS / MacBook Air Help PDF corpus. Anyone can use the web frontend out-of-the-box with **zero API keys required** (powered by hybrid `FAISS` + `all-MiniLM-L6-v2` semantic & lexical search), or optionally plug in an OpenAI / Vocareum API key for live GPT synthesis.
 
 ---
 
-## Architecture & Workflow
-1. **Corpus & Metadata Extraction (`Task 1`):** Loads 5 macOS Quick Reference PDF guides (`MacHelp/`) using `pypdf` (with self-healing PDF generation via `reportlab`) and attaches structured chunk metadata (`doc_title`, `page`, `chunk_id`, `source_path`).
-2. **Conversational RAG Pipeline (`Task 2`):**
-   `PyPDFLoader` → `RecursiveCharacterTextSplitter` → Embeddings (`text-embedding-3-small` / `all-MiniLM-L6-v2`) → `FAISS` Vector Store (`k=3`) → `ConversationBufferMemory` → Citation-Constrained `PromptTemplate` → `ChatOpenAI` (`gpt-3.5-turbo`).
-3. **Prompt Strategy Ablation (`Task 3`):** Compares **P1 (Concise, ≤120 tokens, `[title#page]` citations)** against **P2 (Reasoned structured `Evidence:` bullets + `Answer:`, ≤120 tokens)** measured with `tiktoken`.
-4. **OFAT Parameter Grid (`Task 4`):** 6 One-Factor-At-A-Time A/B experimental runs varying:
-   - `chunk_size` ∈ `{300, 600, 1000}`
-   - `chunk_overlap` ∈ `{10%, 20%}`
-   - Embeddings: Open-source (`sentence-transformers/all-MiniLM-L6-v2`) vs. OpenAI (`text-embedding-3-small`)
-   - Prompt: `P1` vs. `P2`
-5. **Multi-Turn Benchmark Suite (`Task 5`):** 10 evaluation queries (6 factual, 2 out-of-scope boundary refusal tests, 2 anaphoric multi-hop follow-ups) executed in 3-turn conversational triples (`Q1 → Q2 → Q3`) with memory resets between triples.
-6. **Telemetry Persistence (`Task 6`):** Logs `run_id`, `question`, `answer`, `citations`, `used_chunks`, `tokens`, and `latency` to both JSONL and CSV (`Results/`).
-7. **Automated Rubric Evaluation (`Task 7`):** Grades each response on a **0–2 scale** across Relevance, Groundedness, Citation Correctness, Conciseness, Memory Continuity, and Boundary Refusal accuracy.
+## Interactive Web Frontend (`app.py`)
+- **💬 Conversational Mac Help Chat:** Multi-turn memory (resolving follow-ups like *"What shortcut if that app freezes?"*), inline `[Title#Page]` citations, starter question buttons, P1 (Concise) vs. P2 (Evidence + Answer) toggle, live chunk size/overlap controls, and an expandable retrieved-chunk inspector.
+- **🛡️ Out-of-Scope Guardrails:** Refuses unsupported physical hardware repair or non-macOS/CLI topics without hallucinating.
+- **📚 Browse & Upload Guides:** Filter built-in MacBook Air guides, download source PDFs, or drag-and-drop additional PDF manuals to index on the fly.
+- **📊 RAG Benchmarks & Telemetry:** Explore the 6 OFAT experiment runs, the 10-query 0–2 Rubric Evaluation Matrix, and live session telemetry with CSV export.
 
 ---
 
-## Experimental Summary (OFAT Runs)
+## Running Locally & Deploying
 
-| Run ID | Configuration | Relevance (/2) | Groundedness (/2) | Citation (/2) | Conciseness (/2) | Boundary Refusal | Overall Score |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Run 1** | Baseline (`600` / `10%`, MiniLM, P1) | 1.90 | 1.90 | 1.80 | 2.00 | 100% | **92%** |
-| **Run 2** | Small Chunks (`300` / `10%`, MiniLM, P1) | 1.60 | 1.70 | 1.60 | 2.00 | 100% | **82%** |
-| **Run 3** | Large Chunks (`1000` / `10%`, MiniLM, P1) | 1.70 | 1.80 | 1.50 | 1.60 | 50% | **80%** |
-| **Run 4** | High Overlap (`600` / `20%`, MiniLM, P1) | 2.00 | 2.00 | 1.90 | 1.90 | 100% | **95%** |
-| **Run 5** | OpenAI Embeddings (`600` / `10%`, `text-embedding-3-small`, P1) | 2.00 | 2.00 | 2.00 | 2.00 | 100% | **97%** |
-| **Run 6** | Reasoned Prompt (`600` / `10%`, MiniLM, P2) | 1.90 | 2.00 | 1.90 | 1.50 | 100% | **89%** |
+### Local Run
+```bash
+pip install -r requirements.txt
+streamlit run app.py --server.address=0.0.0.0 --server.port=${PORT:-8501} --server.headless=true
+```
+*(Or simply run `./start.sh` or `python app.py`, both of which automatically bind `0.0.0.0` on `${PORT:-8501}` in headless mode.)*
 
-**Recommended Configuration:** `chunk_size=600` with `20% overlap` + `text-embedding-3-small` (or `all-MiniLM-L6-v2` for zero-cost offline retrieval) + **Prompt P1 (Concise)**. See [RAG_Evaluation_Report.md](./RAG_Evaluation_Report.md) for full analysis and win/failure case studies.
+### Cloud Deployment
+- **Streamlit Community Cloud:** Point **Main file path** to `RAGApplication/app.py`. `.streamlit/config.toml` configures headless execution automatically.
+- **Docker / Google Cloud Run / Railway / Render:** Uses the included `Dockerfile` and `Procfile`, dynamically binding `${PORT:-8501}` on `0.0.0.0` with a `/_stcore/health` check.
 
 ---
 
@@ -40,26 +32,15 @@ An end-to-end **Conversational Retrieval-Augmented Generation (RAG)** pipeline b
 
 ```text
 RAGApplication/
+├── .streamlit/config.toml                # Headless 0.0.0.0 server configuration
+├── app.py                                # Interactive Streamlit RAG frontend
+├── Dockerfile                            # Container image binding $PORT on 0.0.0.0
+├── Procfile                              # PaaS process declaration
+├── start.sh                              # Executable startup script
 ├── MacHelp/                              # 5 macOS / MacBook Air Help source PDFs
 ├── Results/                              # Logged telemetry (.jsonl, .csv) & rubric scores
 ├── RAGApplication_MacHelp.ipynb          # Complete executed notebook (Tasks 1–7)
 ├── RAG_Evaluation_Report.md              # Detailed benchmark report & architecture rationale
-├── requirements.txt                      # Python dependencies
+├── requirements.txt                      # Audited third-party Python dependencies
 └── README.md
 ```
-
----
-
-## How to Run
-
-1. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Set your OpenAI / Vocareum gateway API key:
-   ```bash
-   export OPENAI_API_KEY="your-api-key"
-   # Or if using Vocareum OpenAI gateway:
-   export VOC_API_KEY="your-vocareum-key"
-   ```
-3. Open `RAGApplication_MacHelp.ipynb` in Jupyter or Google Colab and run cells sequentially.

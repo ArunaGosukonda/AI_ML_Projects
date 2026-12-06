@@ -1,5 +1,9 @@
 __pycache__/
+*.py[cod]
 .ipynb_checkpoints/
 .DS_Store
 .env
+.env.local
+.streamlit/secrets.toml
 !Results/*.csv
+!.streamlit/config.toml
