@@ -34,7 +34,10 @@ class SemanticVerifiedMemory:
         similarity_threshold: float = 0.80,
     ):
         self.storage_dir = storage_dir or (Path(__file__).resolve().parent / "data")
-        self.storage_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            self.storage_dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         self.storage_path = self.storage_dir / MEMORY_STORE_FILE
         self.similarity_threshold = similarity_threshold
         self.embeddings = DeterministicLocalEmbeddings(dim=256)
