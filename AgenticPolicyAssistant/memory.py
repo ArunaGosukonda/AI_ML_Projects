@@ -12,11 +12,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
-from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 
 from models import VerifiedFact
-from tools import DeterministicLocalEmbeddings, get_corpus
+from tools import DeterministicLocalEmbeddings, FAISS, get_corpus
 
 
 MEMORY_STORE_FILE = "verified_facts_memory.jsonl"
@@ -77,7 +76,7 @@ class SemanticVerifiedMemory:
 
         documents = [
             Document(
-                page_content=f"{f.query} {f.fact}",
+                page_content=f.query,
                 metadata={
                     "doc_id": f.doc_id,
                     "quote": f.quote,

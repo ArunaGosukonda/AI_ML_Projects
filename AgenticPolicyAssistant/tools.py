@@ -10,19 +10,63 @@ import json
 import operator
 import os
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Union
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
 import numpy as np
 from dotenv import load_dotenv
-from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_core.tools import StructuredTool
 
 try:
+    import faiss  # type: ignore
+except ImportError:
+    faiss = None
+
+try:
     from langchain_openai import OpenAIEmbeddings
 except ImportError:
     OpenAIEmbeddings = None
+
+
+class FAISS:
+    """Lightweight FAISS IndexFlatL2 vector store without langchain-community bloat."""
+
+    def __init__(self, documents: List[Document], embeddings: Embeddings, vectors: np.ndarray):
+        self.documents = documents
+        self.embeddings = embeddings
+        self.vectors = vectors
+        self.index = None
+        if faiss is not None and len(vectors) > 0:
+            self.index = faiss.IndexFlatL2(vectors.shape[1])
+            self.index.add(vectors)
+
+    @classmethod
+    def from_documents(cls, documents: List[Document], embedding: Embeddings) -> "FAISS":
+        texts = [d.page_content for d in documents]
+        raw_vecs = embedding.embed_documents(texts) if texts else []
+        arr = np.asarray(raw_vecs, dtype=np.float32) if raw_vecs else np.zeros((0, 1), dtype=np.float32)
+        return cls(documents=documents, embeddings=embedding, vectors=arr)
+
+    def similarity_search_with_score(self, query: str, k: int = 3) -> List[Tuple[Document, float]]:
+        if not self.documents:
+            return []
+        top_k = min(max(1, k), len(self.documents))
+        q_vec = np.asarray([self.embeddings.embed_query(query)], dtype=np.float32)
+        if self.index is not None:
+            distances, indices = self.index.search(q_vec, top_k)
+            return [
+                (self.documents[int(idx)], float(dist))
+                for dist, idx in zip(distances[0], indices[0])
+                if 0 <= int(idx) < len(self.documents)
+            ]
+        diffs = self.vectors - q_vec
+        sq_dists = np.sum(diffs * diffs, axis=1)
+        order = np.argsort(sq_dists)[:top_k]
+        return [(self.documents[int(idx)], float(sq_dists[int(idx)])) for idx in order]
+
+    def similarity_search(self, query: str, k: int = 3) -> List[Document]:
+        return [doc for doc, _ in self.similarity_search_with_score(query, k=k)]
 
 from models import (
     CalculationError,

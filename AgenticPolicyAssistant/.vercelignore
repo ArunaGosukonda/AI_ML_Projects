@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+.env
+.env.local
+tests/
+*.ipynb
+generate_*.py
+results/
+Agentic_Policy_Assistant_Report.pdf

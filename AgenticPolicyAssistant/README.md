@@ -1,40 +1,33 @@
-# Agentic Policy Assistant — Stateful ReAct Agent with LangGraph & Semantic Memory
+# Agentic Policy Assistant — Stateful ReAct Agent with LangGraph, FAISS & FastAPI (Vercel-Ready)
 
-**Live Interactive Web App:** [https://policy-agent-ai.streamlit.app](https://policy-agent-ai.streamlit.app)
+A deterministic, production-grade **ReAct tool-calling policy assistant** orchestrating corporate policy search, document retrieval, AST-sandboxed calculation, critic verification, and semantic memory using **LangGraph**, **LangChain Core**, **FAISS**, and a **Vercel-ready FastAPI + Static Web UI**.
 
-A deterministic, production-grade **ReAct tool-calling policy assistant** orchestrating corporate policy search, document retrieval, AST-sandboxed calculation, critic verification, and semantic memory using **LangGraph**, **LangChain**, **FAISS**, and **Streamlit**.
+---
+
+## Manual Deployment to Vercel
+
+### Option A: Deploy via Vercel Dashboard (GitHub Import)
+1. Open [vercel.com/new](https://vercel.com/new) and import **`ArunaGosukonda/AI_ML_Projects`**.
+2. Set **Root Directory** to **`AgenticPolicyAssistant`**.
+3. Keep **Framework Preset** as **Other** (Vercel automatically detects `vercel.json`, `public/`, and the Python Serverless Function `api/index.py` with `requirements.txt`).
+4. *(Optional)* Add `OPENAI_API_KEY` under **Environment Variables** (runs 100% offline with deterministic FAISS & ReAct engine if unset).
+5. Click **Deploy**.
+
+### Option B: Deploy via Vercel CLI
+```bash
+cd AgenticPolicyAssistant
+npx vercel --prod
+```
 
 ---
 
 ## Architecture Overview
 
-### 1. Agent Loop vs. Static Chains
-
-```text
-[ Traditional Chain ]
-Input ───> Fixed Tool A ───> Fixed Tool B ───> Final Output
-(Brittle: If Tool A encounters bad input or fails, the whole pipeline breaks)
-
-[ Agentic ReAct Loop ]
-Input ───> Thought ───> Action (Tool Dispatch) ───> Observation ───┐
-             ▲                                                     │
-             └──────────────── Course-Correction ─────────────────┘
-(Resilient: Can recover dynamically from errors, retry searches, or branch tools)
-```
-
-Unlike static sequential chains, this **ReAct agent loop**:
-1. Formulates a retrieval & calculation plan based on the user query.
-2. Dynamically dispatches typed tools (`policy_search`, `read_policy`, `calculator`).
-3. Intercepts typed exceptions (`PolicyNotFoundError`, `CalculationError`) and **softly recovers**—automatically falling back to `policy_search` when given an invalid document ID.
-4. Enforces strict prompt & critic acceptance contracts (`[doc_id: <id>]` citation token and verbatim `"..."` policy quotes).
-
----
-
-### 2. LangGraph State Machine & Orchestration
+### 1. LangGraph State Machine & Orchestration
 
 The workflow orchestrates 6 explicit nodes with execution step budgets and a single-retry critic loop:
 
-![LangGraph Architecture](./results/graph_architecture.png)
+![LangGraph Architecture](./public/results/graph_architecture.png)
 
 - **`plan`**: Decomposes the query into targeted tool steps.
 - **`memory_read`**: Performs a **"cheapest-sufficient"** semantic lookup first to reuse verified facts before invoking full tool cycles.
@@ -50,16 +43,19 @@ The workflow orchestrates 6 explicit nodes with execution step budgets and a sin
 
 ```text
 AgenticPolicyAssistant/
+├── api/
+│   └── index.py                              # FastAPI serverless entrypoint (@vercel/python)
+├── public/                                   # Static Edge CDN web frontend
+│   ├── index.html                            # Accessible light/dark adaptive UI
+│   ├── styles.css                            # Modern CSS tokens & container-query tables
+│   ├── app.js                                # Client controller calling /api/* endpoints
+│   ├── results/                              # Architecture & execution trace figures (.png)
+│   └── Agentic_Policy_Assistant_Report.pdf   # Direct PDF technical report download
 ├── data/
 │   ├── policies.jsonl                        # Corporate policy corpus (doc_id, text, date)
 │   └── verified_facts_memory.jsonl           # FAISS-backed verified fact memory store
-├── logs/                                     # Saved benchmark reports & execution traces
-├── results/                                  # Architecture & execution trace visualizations
-│   ├── cold_run.png
-│   ├── warm_run.png
-│   ├── error_recovery.png
-│   ├── evaluation_table.png
-│   └── graph_architecture.png
+├── logs/
+│   └── latest_eval_report.json               # Benchmark evaluation scorecard
 ├── tests/
 │   ├── test_tools.py                         # Unit tests for FAISS search, typed errors, AST safety
 │   ├── test_agent_acceptance.py              # Acceptance tests for citations, quotes, soft recovery
@@ -71,35 +67,16 @@ AgenticPolicyAssistant/
 ├── memory.py                                 # FAISS-backed semantic memory helpers
 ├── graph.py                                  # LangGraph StateGraph, conditional router, and nodes
 ├── eval.py                                   # Automated 8-query benchmark harness
-├── app.py                                    # CLI entrypoint (query, eval, cold/warm & recovery demos)
-├── agentic_policy_assistant_week27.ipynb     # Executed Google Colab notebook (Tasks 1.1–2.4)
-├── Agentic_Policy_Assistant_Report.pdf       # Executive technical analysis report
-├── requirements.txt                          # Python dependencies
+├── app.py                                    # CLI & local dev server entrypoint
+├── vercel.json                               # Vercel rewrites (/api/* -> /api/index.py)
+├── .vercelignore                             # Excludes tests & notebooks from serverless bundle
+├── requirements.txt                          # Lean Vercel Python dependencies
 └── README.md
 ```
 
 ---
 
-## Evaluation Benchmark Results
-
-Evaluated across 8 benchmark queries covering standard retrieval, multi-tool arithmetic, and invalid `doc_id` error recovery, achieving a **100.0% acceptance pass rate** (target $\ge 80\%$):
-
-![Evaluation Results](./results/evaluation_table.png)
-
-| # | Query Excerpt | Latency | Steps | DocID Cited | Quoted | Critic | Status |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| 1 | Remote work equipment stipend | 82.3 ms | 8 | YES | YES | VALID | **PASS** |
-| 2 | Annual leave & rollover days | 1.9 ms | 8 | YES | YES | VALID | **PASS** |
-| 3 | Travel meals cap & receipts | 1.7 ms | 8 | YES | YES | VALID | **PASS** |
-| 4 | Password rules & MFA mandate | 1.5 ms | 8 | YES | YES | VALID | **PASS** |
-| 5 | Recovery on bad `doc_id` (`remote_work_v9.9`) | 1.5 ms | 9 | YES | YES | VALID | **PASS** |
-| 6 | Multi-tool calculation (`12 * 4` + meal cap) | 1.6 ms | 9 | YES | YES | VALID | **PASS** |
-| 7 | Annual learning & retention commitment | 1.6 ms | 8 | YES | YES | VALID | **PASS** |
-| 8 | Senior engineering referral bonus | 1.6 ms | 8 | YES | YES | VALID | **PASS** |
-
----
-
-## Installation & Usage
+## Local Development & CLI Usage
 
 ### 1. Setup Environment
 ```bash
@@ -108,14 +85,13 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-*(Optional)* Set `OPENAI_API_KEY` in `.env` to run with live `gpt-4o-mini`; otherwise the deterministic local engine and embeddings run 100% offline.
-
-### 2. Launch Interactive Streamlit Web App
+### 2. Run Local Web UI + FastAPI Server
 ```bash
-streamlit run app.py
+python app.py --serve --port 8000
+# Open http://localhost:8000
 ```
 
-### 3. CLI Commands
+### 3. CLI & Test Commands
 ```bash
 # Run a single policy query with step-by-step trace
 python app.py --query "What is our remote work limit? Cite and quote."
@@ -126,7 +102,7 @@ python app.py --warm-demo
 # Run Bad doc_id Soft Error Recovery demo
 python app.py --recovery-demo
 
-# Run full benchmark evaluation suite
+# Run full 8-query benchmark suite
 python eval.py
 
 # Run all 28 automated PyTests
