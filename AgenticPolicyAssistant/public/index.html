@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Agentic Policy Assistant · LangGraph &amp; FAISS</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">PA</span>
+        <div>
+          <h1 class="brand-title">Policy Assistant</h1>
+          <p class="brand-subtitle">IIT Madras · ReAct &amp; LangGraph</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Workspace views">
+        <button type="button" class="nav-btn" data-view="view-chat" aria-current="page">
+          Policy Assistant (Chat)
+        </button>
+        <button type="button" class="nav-btn" data-view="view-demos">
+          Live Demos (Memory &amp; Recovery)
+        </button>
+        <button type="button" class="nav-btn" data-view="view-corpus">
+          Policy Corpus &amp; Memory
+        </button>
+        <button type="button" class="nav-btn" data-view="view-benchmarks">
+          Architecture &amp; Benchmarks
+        </button>
+      </nav>
+
+      <div class="sidebar-card">
+        <h2 class="sidebar-heading">Runtime Controls</h2>
+        <label class="field-label" for="budget-slider">
+          Graph Step Budget: <strong id="budget-val">10</strong>
+        </label>
+        <input type="range" id="budget-slider" min="4" max="15" value="10">
+        <p class="field-hint">Router enforces deterministic stop rule if step count exceeds budget.</p>
+      </div>
+
+      <div class="sidebar-card">
+        <h2 class="sidebar-heading">System Highlights</h2>
+        <ul class="highlights-list">
+          <li><strong>Orchestrator:</strong> 6-Node LangGraph</li>
+          <li><strong>Retriever:</strong> FAISS L2 Vector Index</li>
+          <li><strong>Memory:</strong> Verified Facts Only</li>
+          <li><strong>Safety:</strong> AST-Sandboxed Calculator</li>
+          <li><strong>Resilience:</strong> Soft Bad-ID Recovery</li>
+          <li><strong>Critic:</strong> <code>[doc_id]</code> + Quote</li>
+        </ul>
+      </div>
+
+      <a class="btn btn-outline download-link" href="/Agentic_Policy_Assistant_Report.pdf" download>
+        Download Project Report (.pdf)
+      </a>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-content">
+      <!-- View 1: Chat -->
+      <section id="view-chat" class="view-section">
+        <header class="page-header">
+          <h2>Agentic Policy Assistant</h2>
+          <p>
+            Stateful LangGraph workflow (<code>plan</code> &rarr; <code>memory_read</code> &rarr;
+            <code>agent_answer</code> &rarr; <code>critic</code> &rarr; <code>memory_write</code> &rarr; <code>stop</code>)
+            with grounded <code>[doc_id]</code> citations, verbatim quotes, and soft error recovery.
+          </p>
+        </header>
+
+        <div class="quick-prompts">
+          <span class="section-label">Quick Prompts (Click to test):</span>
+          <div class="prompt-grid">
+            <button type="button" class="chip-btn" data-prompt="What is our remote work limit? Cite and quote.">Remote Work Stipend</button>
+            <button type="button" class="chip-btn" data-prompt="How many annual leave days and can they be carried over? Cite and quote.">PTO &amp; Carryover</button>
+            <button type="button" class="chip-btn" data-prompt="What’s the travel meals cap and any receipt rule? Cite and quote.">Travel Meals Cap</button>
+            <button type="button" class="chip-btn" data-prompt="Is MFA required for corporate accounts and what is the password rule? Cite and quote.">MFA &amp; Password Rule</button>
+            <button type="button" class="chip-btn" data-prompt="Read policy remote_work_v9.9 and answer the limit.">Bad-ID Recovery (v9.9)</button>
+            <button type="button" class="chip-btn" data-prompt="Compute 12 * 4 and then tell me meals cap with citation.">Multi-Tool (12*4 + Meals)</button>
+          </div>
+        </div>
+
+        <div id="chat-feed" class="chat-feed" aria-live="polite">
+          <article class="chat-msg assistant">
+            <div class="msg-header">Policy Assistant</div>
+            <p class="msg-body">
+              Welcome! Ask any question about corporate policies—including Travel &amp; Expenses, Remote Work Equipment,
+              PTO &amp; Leave, Health &amp; Wellness, Learning &amp; Development, Information Security, Compensation &amp; Referrals,
+              or Procurement Limits. Every response is checked by an automated Critic for an authoritative
+              <code>[doc_id: ...]</code> citation and a verbatim supporting quote.
+            </p>
+          </article>
+        </div>
+
+        <form id="chat-form" class="chat-form">
+          <label for="chat-input" class="visually-hidden">Ask a policy question</label>
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Ask about company policies, stipends, leave, or run a calculation..."
+            autocomplete="off"
+            required
+          >
+          <button type="submit" id="chat-submit" class="btn btn-primary">Send</button>
+        </form>
+      </section>
+
+      <!-- View 2: Live Demos (Accessible Tablist) -->
+      <section id="view-demos" class="view-section" hidden>
+        <header class="page-header">
+          <h2>Interactive Reliability &amp; Resilience Demos</h2>
+          <p>Verify Cheapest-Sufficient Semantic Memory, Bad-ID Soft Recovery, and AST-Sandboxed Calculations live.</p>
+        </header>
+
+        <div class="tabs-widget">
+          <div class="tablist" role="tablist" focusgroup="tablist nomemory" aria-label="Reliability demonstrations">
+            <button type="button" role="tab" id="tab-mem" aria-selected="true" focusgroupstart>1. Cold vs. Warm Memory</button>
+            <button type="button" role="tab" id="tab-rec" aria-selected="false">2. Bad doc_id Recovery</button>
+            <button type="button" role="tab" id="tab-calc" aria-selected="false">3. Safe AST Calculator</button>
+          </div>
+
+          <div class="tabpanels-stack">
+            <!-- Tab Panel 1 -->
+            <div role="tabpanel" id="panel-mem" aria-labelledby="tab-mem">
+              <div class="panel-card">
+                <h3>Cold Run vs. Warm Run (FAISS Verified Fact Memory)</h3>
+                <p class="muted">
+                  Clears memory first and executes a Cold Run (requiring full retrieval + Critic verification before writing to memory),
+                  then immediately runs the same query as a Warm Run to trigger a <code>CACHE HIT</code> in <code>memory_read</code>.
+                </p>
+                <div class="inline-controls">
+                  <input type="text" id="warm-query-input" value="What is our remote work limit? Cite and quote." aria-label="Memory test query">
+                  <button type="button" id="run-warm-btn" class="btn btn-primary">Run Cold vs. Warm Comparison</button>
+                </div>
+                <div id="warm-demo-output" class="split-cards"></div>
+                <div class="split-cards media-grid">
+                  <figure class="figure-card">
+                    <img src="/results/cold_run.png" alt="Cold Run step-by-step execution trace" loading="lazy">
+                    <figcaption>Cold Run Execution Trace</figcaption>
+                  </figure>
+                  <figure class="figure-card">
+                    <img src="/results/warm_run.png" alt="Warm Run semantic memory cache hit trace" loading="lazy">
+                    <figcaption>Warm Run Execution Trace</figcaption>
+                  </figure>
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab Panel 2 -->
+            <div role="tabpanel" id="panel-rec" aria-labelledby="tab-rec" hidden="until-found">
+              <div class="panel-card">
+                <h3>Autonomous Bad <code>doc_id</code> Soft Error Recovery</h3>
+                <p class="muted">
+                  Static chains crash when <code>read_policy(doc_id)</code> raises <code>PolicyNotFoundError</code>.
+                  Our ReAct loop intercepts the typed error as a <code>SoftError</code>, pivots to <code>policy_search</code>,
+                  discovers the real <code>doc_id</code>, and completes a Critic-verified response.
+                </p>
+                <div class="inline-controls">
+                  <input type="text" id="rec-query-input" value="Read policy remote_work_v9.9 and answer the limit." aria-label="Error recovery query">
+                  <button type="button" id="run-rec-btn" class="btn btn-primary">Run Bad-ID Recovery Demo</button>
+                </div>
+                <div id="rec-demo-output"></div>
+                <figure class="figure-card">
+                  <img src="/results/error_recovery.png" alt="Bad doc_id soft error recovery trace" loading="lazy">
+                  <figcaption>Bad doc_id Soft Recovery Architecture Trace</figcaption>
+                </figure>
+              </div>
+            </div>
+
+            <!-- Tab Panel 3 -->
+            <div role="tabpanel" id="panel-calc" aria-labelledby="tab-calc" hidden="until-found">
+              <div class="panel-card">
+                <h3>AST-Sandboxed Calculator &amp; Typed Error Guardrails</h3>
+                <p class="muted">
+                  Evaluates mathematical expressions via Python's Abstract Syntax Tree (<code>ast.parse</code>),
+                  preventing arbitrary code execution and raising typed <code>CalculationError</code> on division by zero.
+                </p>
+                <div class="prompt-grid">
+                  <button type="button" class="chip-btn calc-preset" data-expr="75 * 5">75 * 5 (Valid)</button>
+                  <button type="button" class="chip-btn calc-preset" data-expr="(1200 - 300) / 3">(1200 - 300) / 3</button>
+                  <button type="button" class="chip-btn calc-preset" data-expr="100 / 0">100 / 0 (Zero Division)</button>
+                  <button type="button" class="chip-btn calc-preset" data-expr="__import__('os').system('ls')">Code Injection Test</button>
+                </div>
+                <div class="inline-controls">
+                  <input type="text" id="calc-input" value="(1200 - 300) / 3" aria-label="Expression to evaluate">
+                  <button type="button" id="run-calc-btn" class="btn btn-primary">Evaluate Expression</button>
+                </div>
+                <div id="calc-demo-output"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- View 3: Policy Corpus & Memory -->
+      <section id="view-corpus" class="view-section" hidden>
+        <header class="page-header">
+          <h2>Corporate Policy Corpus &amp; Verified Memory</h2>
+          <p>Search the indexed <code>policies.jsonl</code> repository with FAISS and inspect Critic-approved facts stored in memory.</p>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Indexed Policies</span>
+            <strong id="kpi-policies" class="kpi-value">8</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Verified Memory Facts</span>
+            <strong id="kpi-memory" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Vector Index</span>
+            <strong class="kpi-value">FAISS 256-dim L2</strong>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Test Semantic Policy Search (<code>policy_search</code>)</h3>
+          <div class="inline-controls">
+            <input type="text" id="corpus-search-input" placeholder="e.g., parental leave weeks, laptop encryption, meal per diem..." aria-label="Semantic policy search query">
+            <button type="button" id="corpus-search-btn" class="btn btn-primary">Search Top-2</button>
+          </div>
+          <pre id="corpus-search-output" class="code-output" hidden></pre>
+        </div>
+
+        <div class="panel-card">
+          <div class="row-between">
+            <h3>Verified Facts in Semantic Memory</h3>
+            <button type="button" id="clear-memory-btn" class="btn btn-outline">Clear Memory</button>
+          </div>
+          <div id="memory-table-container"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Full Policy Repository (<code>data/policies.jsonl</code>)</h3>
+          <div id="policies-accordion" class="accordion-list"></div>
+        </div>
+      </section>
+
+      <!-- View 4: Architecture & Benchmarks -->
+      <section id="view-benchmarks" class="view-section" hidden>
+        <header class="page-header">
+          <h2>System Architecture &amp; Evaluation Scorecard</h2>
+          <p>Automated acceptance checks across standard retrieval, multi-tool arithmetic, and invalid ID recovery.</p>
+        </header>
+
+        <div class="kpi-grid four-cols">
+          <div class="kpi-card">
+            <span class="kpi-label">Acceptance Pass Rate</span>
+            <strong id="bench-pass-rate" class="kpi-value">100.0%</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Benchmark Queries</span>
+            <strong id="bench-passed-count" class="kpi-value">8 / 8</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Automated PyTests</span>
+            <strong class="kpi-value">28 / 28</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">LangGraph Nodes</span>
+            <strong class="kpi-value">6 Explicit</strong>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <div class="row-between">
+            <h3>8-Query Benchmark Evaluation Matrix</h3>
+            <button type="button" id="run-bench-btn" class="btn btn-primary">Run Live 8-Query Benchmark</button>
+          </div>
+          <div id="benchmark-table-wrapper" tabindex="0" role="region" aria-labelledby="bench-caption" class="table-wrapper">
+            <table class="data-table benchmark-table">
+              <caption id="bench-caption" class="visually-hidden">Agentic Policy Assistant 8-query evaluation results</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Query</th>
+                  <th scope="col">Latency</th>
+                  <th scope="col">Steps</th>
+                  <th scope="col">DocID</th>
+                  <th scope="col">Quote</th>
+                  <th scope="col">Critic</th>
+                  <th scope="col">Status</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="split-cards media-grid">
+          <figure class="figure-card">
+            <img src="/results/graph_architecture.png" alt="LangGraph 6-node orchestration state machine diagram" loading="lazy">
+            <figcaption>LangGraph 6-Node State Machine</figcaption>
+          </figure>
+          <figure class="figure-card">
+            <img src="/results/evaluation_table.png" alt="Benchmark evaluation summary table" loading="lazy">
+            <figcaption>Benchmark Evaluation Summary</figcaption>
+          </figure>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -296,12 +296,18 @@ class ReActPolicyAgent:
                 f'Supporting quote: "Employee referral program: $2,500 referral bonus for successful full-time hires who complete the 90-day probationary period; '
                 f'$5,000 referral bonus for designated hard-to-fill senior engineering and leadership roles." [doc_id: compensation_bonus_referral_policy]'
             )
-        elif "procurement" in q_lower or "spend" in q_lower or "threshold" in q_lower:
+        elif "procurement" in q_lower or "spend" in q_lower or "threshold" in q_lower or "vendor" in q_lower:
             return (
                 f"{calc_prefix}Team leads can approve vendor commitments up to $1,000, Department Directors up to $10,000, and Vice Presidents up to $50,000. "
                 f'Supporting quote: "Approval authority matrix: Team leads can approve vendor invoices or purchase orders up to $1,000; Department Directors '
                 f'up to $10,000; Vice Presidents up to $50,000; CFO or CEO approval required for any commitment exceeding $50,000." '
                 f"[doc_id: procurement_vendor_spending_policy]"
+            )
+        elif "wellness" in q_lower or "health" in q_lower or "gym" in q_lower or "therapy" in q_lower or "hsa" in q_lower:
+            return (
+                f"{calc_prefix}Employees receive a $600 annual wellness stipend, 12 free confidential EAP therapy sessions, and a $150 HSA/FSA preventative screening contribution. "
+                f'Supporting quote: "Annual wellness stipend: $600 per calendar year, claimable for gym memberships, fitness classes, sporting equipment, wellness app subscriptions (e.g., Calm, Headspace), or athletic shoes." '
+                f"[doc_id: health_wellness_benefits_policy]"
             )
         else:
             first_doc_id = list(retrieved_docs.keys())[0] if retrieved_docs else "travel_expense_policy"
@@ -332,13 +338,4 @@ def create_agent(
         verbose=verbose,
         force_local=force_local,
     )
-
-
-if __name__ == "__main__":
-    from app import _is_running_in_streamlit, main as cli_main, render_streamlit_app
-
-    if _is_running_in_streamlit():
-        render_streamlit_app()
-    else:
-        cli_main()
 

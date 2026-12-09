@@ -77,7 +77,10 @@ def run_evaluation(
 ) -> Dict[str, Any]:
     """Runs batch evaluation over the benchmark suite."""
     log_dir = log_dir or (BASE_DIR / "logs")
-    log_dir.mkdir(parents=True, exist_ok=True)
+    try:
+        log_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        pass
 
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
     report_file = log_dir / f"eval_report_{timestamp}.json"
@@ -141,16 +144,19 @@ def run_evaluation(
             "status": final_state.get("status", "unknown"),
         })
 
-    # Save logs
-    with open(report_file, "w", encoding="utf-8") as f:
-        json.dump([r.model_dump() for r in results], f, indent=2)
+    # Save logs safely (supports read-only container mounts)
+    try:
+        with open(report_file, "w", encoding="utf-8") as f:
+            json.dump([r.model_dump() for r in results], f, indent=2)
 
-    with open(latest_report_file, "w", encoding="utf-8") as f:
-        json.dump([r.model_dump() for r in results], f, indent=2)
+        with open(latest_report_file, "w", encoding="utf-8") as f:
+            json.dump([r.model_dump() for r in results], f, indent=2)
 
-    with open(jsonl_log_file, "a", encoding="utf-8") as f:
-        for log_entry in raw_logs:
-            f.write(json.dumps(log_entry) + "\n")
+        with open(jsonl_log_file, "a", encoding="utf-8") as f:
+            for log_entry in raw_logs:
+                f.write(json.dumps(log_entry) + "\n")
+    except OSError:
+        pass
 
     # Render Evaluation Table
     _print_evaluation_table(results)
