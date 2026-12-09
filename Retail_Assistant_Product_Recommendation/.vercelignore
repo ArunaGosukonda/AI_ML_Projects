@@ -1,0 +1,14 @@
+# Keep the serverless bundle small: only code, data and the frontend are deployed.
+notebooks/
+submission_Report/
+outputs/Code_Result_Report.pdf
+capstone.zip
+Capstone Statement.docx
+app_qr_code.png
+retail_interactions.csv
+data/raw/
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/

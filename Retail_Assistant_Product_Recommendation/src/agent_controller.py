@@ -28,7 +28,9 @@ class RetailAgentController:
             return 'POLICY_QA'
         if any(w in t for w in ['segment', 'cluster', 'price-sensitive', 'persona', 'rfm', 'spending']):
             return 'CUSTOMER_ANALYTICS'
-        if any(w in t for w in ['weather', 'president', 'movie', 'capital', 'joke']):
+        if any(w in t for w in ['weather', 'president', 'movie', 'capital', 'joke', 'football',
+                                'cricket', 'world cup', 'who won', 'election', 'politic', 'news',
+                                'recipe', 'stock market', 'bitcoin', 'math problem']):
             return 'GUARDRAIL_OUT_OF_SCOPE'
         return 'PRODUCT_RECOMMENDATION'
 

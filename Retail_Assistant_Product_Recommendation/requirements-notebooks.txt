@@ -1,0 +1,11 @@
+# Full research / notebook stack: everything in requirements.txt plus the dense
+# RAG backend (SentenceTransformers + FAISS), plotting and a local dev server.
+# Install with:  pip install -r requirements-notebooks.txt
+-r requirements.txt
+uvicorn[standard]>=0.27.0
+sentence-transformers>=2.2.2
+faiss-cpu>=1.7.4
+matplotlib>=3.7.0
+seaborn>=0.12.0
+tqdm>=4.65.0
+jupyter>=1.0.0

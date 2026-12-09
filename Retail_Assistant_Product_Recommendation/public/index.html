@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Intelligent Retail Decision Assistant</title>
+<meta name="description" content="IIT Madras capstone: grounded RAG product recommendation, policy QA, conversion prediction and RFM customer personas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛍️</text></svg>">
+<style>
+  :root{
+    --bg:#F1F5F9;--panel:#FFFFFF;--line:#E2E8F0;--text:#0F172A;--muted:#64748B;
+    --brand:#4F46E5;--brand-soft:#E0E7FF;--green:#059669;--green-soft:#DCFCE7;
+    --amber:#D97706;--amber-soft:#FEF3C7;--red:#DC2626;--red-soft:#FEE2E2;--purple:#6B21A8;--purple-soft:#F3E8FF;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.45}
+  a{color:var(--brand)}
+  .layout{display:grid;grid-template-columns:270px 1fr;min-height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 18px;position:sticky;top:0;height:100vh;overflow:auto}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .brand .logo{font-size:30px}
+  .brand h1{font-size:18px;margin:0}
+  .brand small{color:var(--muted);display:block;font-size:12px}
+  nav{margin:22px 0}
+  nav button{display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:transparent;border-radius:10px;font-size:14px;cursor:pointer;color:var(--text);margin-bottom:4px}
+  nav button:hover{background:var(--bg)}
+  nav button.active{background:var(--brand-soft);color:var(--brand);font-weight:600}
+  .side-section{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:13px}
+  .side-section h4{margin:0 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+  .side-section ul{margin:0;padding-left:18px;color:#334155}
+  .side-section li{margin:3px 0}
+  main{padding:28px 34px;max-width:1240px;width:100%}
+  .view{display:none}.view.active{display:block}
+  h2.main-header{font-size:28px;margin:0 0 4px;font-weight:700}
+  .sub-header{color:var(--muted);margin:0 0 20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 2px 4px rgba(0,0,0,.04)}
+  .grid{display:grid;gap:14px}
+  .grid-2{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:repeat(3,1fr)}.grid-4{grid-template-columns:repeat(4,1fr)}.grid-5{grid-template-columns:repeat(5,1fr)}
+  @media(max-width:1000px){.grid-4,.grid-5{grid-template-columns:repeat(2,1fr)}.grid-3{grid-template-columns:1fr}.grid-2{grid-template-columns:1fr}}
+  @media(max-width:760px){.layout{grid-template-columns:1fr}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}main{padding:18px 16px}nav{display:flex;flex-wrap:wrap;gap:4px}nav button{width:auto}}
+  input,select,textarea{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:8px;width:100%;background:#fff;color:var(--text)}
+  input[type=range]{padding:0}
+  label{font-size:13px;color:#334155;display:block;margin:10px 0 4px;font-weight:500}
+  label span.val{float:right;color:var(--brand);font-weight:600}
+  .btn{display:inline-block;border:1px solid var(--line);background:#fff;padding:9px 14px;border-radius:9px;cursor:pointer;font:inherit;font-size:14px;color:var(--text)}
+  .btn:hover{background:var(--bg)}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  .btn.primary:hover{background:#4338CA}
+  .btn.block{width:100%}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:600;margin-right:6px}
+  .badge-rec{background:var(--brand-soft);color:#3730A3}.badge-policy{background:var(--green-soft);color:#166534}
+  .badge-analytics{background:var(--purple-soft);color:var(--purple)}.badge-guardrail{background:var(--red-soft);color:#991B1B}
+  .note{border-radius:10px;padding:12px 14px;font-size:14px;margin:12px 0}
+  .note.info{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A}
+  .note.success{background:var(--green-soft);border:1px solid #86EFAC;color:#14532D}
+  .note.warn{background:var(--amber-soft);border:1px solid #FCD34D;color:#78350F}
+  .note.error{background:var(--red-soft);border:1px solid #FCA5A5;color:#7F1D1D}
+  /* chat */
+  .chat{display:flex;flex-direction:column;gap:12px;margin:14px 0}
+  .msg{display:flex;gap:10px;max-width:92%}
+  .msg .avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none;font-size:18px}
+  .msg .bubble{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;white-space:pre-wrap}
+  .msg.user{align-self:flex-end;flex-direction:row-reverse}
+  .msg.user .bubble{background:var(--brand-soft);border-color:#C7D2FE}
+  .meta{font-size:12px;color:var(--muted);margin-bottom:6px}
+  details{margin-top:8px;font-size:13px}
+  details summary{cursor:pointer;color:var(--brand)}
+  pre{background:#0F172A;color:#E2E8F0;padding:12px;border-radius:8px;overflow:auto;font-size:12px;margin:8px 0 0}
+  .products{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;white-space:normal}
+  .msg .bubble details,.msg .bubble .meta{white-space:normal}
+  @media(max-width:760px){.products{grid-template-columns:1fr}}
+  .product{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .product .pid{font-size:11px;color:#6366F1;font-weight:700}.product .title{font-weight:700;margin:4px 0}
+  .product .price{font-size:18px;font-weight:800;color:var(--green);margin:6px 0}.product .small{font-size:12px;color:var(--muted)}
+  .chat-input{display:flex;gap:8px;margin-top:10px}
+  .quick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+  .quick .btn{font-size:13px}
+  /* metrics */
+  .metric{text-align:center}.metric .k{font-size:12px;color:var(--muted)}.metric .v{font-size:28px;font-weight:800}.metric .d{font-size:12px;color:var(--green)}
+  .progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:12px 0}.progress i{display:block;height:100%;background:var(--brand)}
+  table{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+  th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;white-space:nowrap}
+  th{background:#F8FAFC;font-weight:600;color:#334155;position:sticky;top:0}
+  .table-wrap{overflow:auto;max-height:480px;border:1px solid var(--line);border-radius:10px}
+  .persona h4{margin:0;font-size:15px}.persona .cl{color:#6366F1;font-weight:700;font-size:13px;margin:4px 0}
+  .persona p{font-size:13px;color:#475569;margin:6px 0}.persona .act{font-size:13px;color:#166534}
+  canvas{width:100%;height:280px;background:#fff;border:1px solid var(--line);border-radius:10px}
+  .toast{position:fixed;bottom:20px;right:20px;background:#0F172A;color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+  .toast.show{opacity:1}
+  footer{color:var(--muted);font-size:12px;margin-top:30px;border-top:1px solid var(--line);padding-top:12px}
+  code{background:#F1F5F9;padding:1px 5px;border-radius:4px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand"><div class="logo">🛍️</div><div><h1>Retail Assistant</h1><small>IIT Madras • Capstone Project</small></div></div>
+  <nav id="nav">
+    <button data-view="chat" class="active">🤖 AI Assistant (RAG Chat)</button>
+    <button data-view="predict">🎯 Conversion Predictor</button>
+    <button data-view="personas">👥 Customer Personas (RFM)</button>
+    <button data-view="dashboard">📊 Dashboard &amp; Catalog</button>
+    <button data-view="evaluation">📋 Evaluation Benchmarks</button>
+  </nav>
+  <div class="side-section">
+    <h4>⚙️ Settings</h4>
+    <label for="gemini">Gemini API key (optional)</label>
+    <input id="gemini" type="password" placeholder="Enables Gemini generation" autocomplete="off">
+    <div style="font-size:12px;color:var(--muted);margin-top:6px">Leave empty to use the deterministic grounded RAG engine. The key is sent only with your chat requests and never stored.</div>
+  </div>
+  <div class="side-section">
+    <h4>Architecture highlights</h4>
+    <ul>
+      <li><b>Retrieval:</b> <span id="backend">loading…</span></li>
+      <li><b>Classification:</b> Gradient Boosting (AUC 0.842)</li>
+      <li><b>RFM segmentation:</b> K-Means (k=4, Sil 0.312)</li>
+      <li><b>Guardrails:</b> out-of-scope rejection</li>
+    </ul>
+  </div>
+  <div class="side-section">
+    <a class="btn block" href="/api/deck">📥 Download deck (.pptx)</a>
+  </div>
+</aside>
+
+<main>
+  <!-- View 1: Chat -->
+  <section class="view active" id="view-chat">
+    <h2 class="main-header">🤖 Intelligent Retail Decision Assistant</h2>
+    <p class="sub-header">Multi-tool agent with intent classification, grounded vector search and policy QA</p>
+    <div><b>Quick prompts (click to test):</b></div>
+    <div class="quick" id="quick"></div>
+    <div class="chat" id="chat"></div>
+    <form class="chat-input" id="chatForm">
+      <input id="chatText" placeholder="Ask about products, orders, returns, or customer segments…" autocomplete="off" maxlength="500">
+      <button class="btn primary" id="sendBtn" type="submit">Send</button>
+    </form>
+  </section>
+
+  <!-- View 2: Predict -->
+  <section class="view" id="view-predict">
+    <h2 class="main-header">🎯 Supervised Conversion Predictor</h2>
+    <p class="sub-header">Gradient Boosting model (ROC-AUC 0.842, F1 0.791) predicting real-time purchase intent</p>
+    <div class="note info">💡 <b>Key finding:</b> <code>time_on_page</code> (24.8% relative importance) and <code>added_to_cart</code> (18.2%) are the primary behavioral drivers of checkout conversion.</div>
+    <form id="predictForm" class="grid grid-2">
+      <div class="card">
+        <h3 style="margin-top:0">Customer interaction features</h3>
+        <label>Time on page (seconds) <span class="val" data-for="time_on_page">180</span></label><input type="range" name="time_on_page" min="10" max="600" value="180">
+        <label>Added to cart?</label><select name="added_to_cart"><option value="1">Yes (1)</option><option value="0">No (0)</option></select>
+        <label>Saved to wishlist?</label><select name="wishlist_flag"><option value="0">No (0)</option><option value="1">Yes (1)</option></select>
+        <label>Discount percent (%) <span class="val" data-for="discount_percent">15</span></label><input type="range" name="discount_percent" min="0" max="50" value="15">
+        <label>Base price (₹)</label><input type="number" name="base_price" min="200" max="15000" value="2499">
+        <div class="meta" id="finalPrice">Calculated final price: ₹2124.15</div>
+        <label>Product rating <span class="val" data-for="avg_product_rating">4.3</span></label><input type="range" name="avg_product_rating" min="1" max="5" step="0.1" value="4.3">
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Customer demographic &amp; profile</h3>
+        <label>Customer age <span class="val" data-for="age">32</span></label><input type="range" name="age" min="18" max="70" value="32">
+        <label>Days since last purchase <span class="val" data-for="days_since_last_purchase">14</span></label><input type="range" name="days_since_last_purchase" min="1" max="90" value="14">
+        <label>Customer historical AOV (₹)</label><input type="number" name="avg_order_value" min="500" max="20000" value="3200">
+        <label>Lifetime total orders <span class="val" data-for="total_orders">6</span></label><input type="range" name="total_orders" min="1" max="50" value="6">
+        <label>Inventory stock level <span class="val" data-for="stock_level">24</span></label><input type="range" name="stock_level" min="1" max="100" value="24">
+        <div class="grid grid-2">
+          <div>
+            <label>Category</label><select name="category"><option>Shoes</option><option>Apparel</option><option>Accessories</option></select>
+            <label>Membership</label><select name="membership_level"><option>Bronze</option><option selected>Silver</option><option>Gold</option><option>Platinum</option></select>
+            <label>Channel</label><select name="preferred_channel"><option>Mobile App</option><option>Desktop Web</option><option>In-Store</option></select>
+          </div>
+          <div>
+            <label>Gender</label><select name="gender"><option>Female</option><option>Male</option><option>Other</option></select>
+            <label>City tier</label><select name="city_tier"><option>Tier 1</option><option>Tier 2</option><option>Tier 3</option></select>
+            <label>Delivery type</label><select name="delivery_type"><option>Express</option><option>Standard</option><option>Next Day</option></select>
+          </div>
+        </div>
+      </div>
+      <div style="grid-column:1/-1"><button class="btn primary block" type="submit" id="predictBtn">🚀 Calculate conversion probability</button></div>
+    </form>
+    <div id="predictResult" style="margin-top:16px"></div>
+  </section>
+
+  <!-- View 3: Personas -->
+  <section class="view" id="view-personas">
+    <h2 class="main-header">👥 Customer Persona &amp; RFM Segmentation</h2>
+    <p class="sub-header">Unsupervised K-Means clustering (k=4, silhouette 0.312) mapping 250 customers to distinct behavioral archetypes</p>
+    <h3>Segment summary table</h3>
+    <div class="table-wrap" id="personaTable"></div>
+    <h3>Persona deep-dives &amp; prescriptive marketing strategies</h3>
+    <div class="grid grid-4" id="personaCards"></div>
+    <h3>RFM metric distribution</h3>
+    <div class="grid grid-2">
+      <div><div class="meta"><b>Recency vs. average order value (AOV)</b></div><canvas id="scatter1" width="600" height="280"></canvas></div>
+      <div><div class="meta"><b>Time on page vs. total orders</b></div><canvas id="scatter2" width="600" height="280"></canvas></div>
+    </div>
+    <div class="meta" id="legend"></div>
+  </section>
+
+  <!-- View 4: Dashboard -->
+  <section class="view" id="view-dashboard">
+    <h2 class="main-header">📊 Executive Dashboard &amp; Catalog Explorer</h2>
+    <p class="sub-header">Overview of customer interactions, unique SKUs and store performance</p>
+    <div class="grid grid-4" id="kpis"></div>
+    <h3>🔍 Interactive product catalog explorer</h3>
+    <div class="grid grid-3 card" style="align-items:end">
+      <div><label>Filter category</label><select id="catSel"><option>All</option></select></div>
+      <div><label>Max price (₹) <span class="val" id="priceVal"></span></label><input type="range" id="priceSel" min="100" max="10000" value="10000"></div>
+      <div><label>Search title / SKU</label><input id="kwSel" placeholder="e.g. sneakers, leather, Adidas"></div>
+    </div>
+    <div class="table-wrap" id="catalogTable" style="margin-top:12px"></div>
+    <div class="meta" id="catalogCount"></div>
+  </section>
+
+  <!-- View 5: Evaluation -->
+  <section class="view" id="view-evaluation">
+    <h2 class="main-header">📋 Evaluation Scorecard &amp; Benchmarks</h2>
+    <p class="sub-header">Verification matrix across all 5 capstone phases submitted for IIT Madras evaluation</p>
+    <h3>End-to-end evaluation matrix</h3>
+    <div class="table-wrap" id="evalTable"></div>
+    <h3>Supervised model diagnostic summary</h3>
+    <pre id="report"></pre>
+    <div class="card" style="margin-top:14px">
+      <b>Summary of academic findings</b>
+      <ul style="margin:8px 0 0">
+        <li><b>Classification model:</b> Gradient Boosting outperformed Logistic Regression (AUC 0.72) and Random Forest (AUC 0.81) with a cross-validated ROC-AUC of 0.8422.</li>
+        <li><b>Dense RAG retrieval:</b> zero price-constraint violations (100% precision) across all top-k retrieval tests.</li>
+        <li><b>Grounded policy QA:</b> top-1 policy grounding hit rate of 100% without hallucinating ungrounded store guarantees.</li>
+        <li><b>Domain guardrails:</b> caught and redirected all out-of-domain queries (100% accuracy).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>IIT Madras • Intelligent Retail Decision Assistant Capstone • FastAPI + scikit-learn + grounded RAG • <a href="/docs">API docs</a></footer>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const inr = v => '₹' + Number(v).toLocaleString('en-IN', {minimumFractionDigits:2, maximumFractionDigits:2});
+const toast = m => { const t=$('#toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2200); };
+async function api(path, opts){ const r = await fetch(path, opts); if(!r.ok){ let d=''; try{ d=(await r.json()).detail||''; }catch{} throw new Error(d || ('HTTP '+r.status)); } return r.json(); }
+const loaded = {};
+
+/* ---------- navigation ---------- */
+document.querySelectorAll('#nav button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#nav button').forEach(x => x.classList.toggle('active', x===b));
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id==='view-'+b.dataset.view));
+  const loaders = {personas: loadPersonas, dashboard: loadDashboard, evaluation: loadEvaluation};
+  if (loaders[b.dataset.view] && !loaded[b.dataset.view]) { loaded[b.dataset.view]=true; loaders[b.dataset.view]().catch(e=>toast('Error: '+e.message)); }
+}));
+
+/* ---------- health ---------- */
+api('/api/health').then(h => { $('#backend').textContent = h.rag_backend==='dense-minilm-faiss' ? 'all-MiniLM-L6-v2 + FAISS (dense)' : 'TF-IDF n-gram cosine (sparse)'; })
+  .catch(() => { $('#backend').textContent = 'backend unavailable'; });
+
+/* ---------- chat ---------- */
+const quick = [["👟 Casual sneakers","casual sneakers under 1500"],["📦 Return policy","What is the return policy for damaged items?"],["🔄 20-day exchange","Can I exchange a product after 20 days?"],["👥 Price sensitivity","Which customer persona has the highest discount reliance?"],["🚫 Out of scope","Who won the football world cup?"]];
+quick.forEach(([l,q]) => { const b=document.createElement('button'); b.className='btn'; b.type='button'; b.textContent=l; b.onclick=()=>sendChat(q); $('#quick').appendChild(b); });
+function addMsg(role, html){ const d=document.createElement('div'); d.className='msg '+role; d.innerHTML=`<div class="avatar">${role==='user'?'🧑':'🤖'}</div><div class="bubble">${html}</div>`; $('#chat').appendChild(d); d.scrollIntoView({behavior:'smooth',block:'end'}); return d; }
+addMsg('assistant', `👋 Hello! I am your <b>Intelligent Retail Decision Assistant</b>.\n\nI can help you with:\n1. <b>Product recommendations</b> (e.g. <i>"Casual sneakers under ₹1500"</i>)\n2. <b>Official store policies</b> (e.g. <i>"Return policy on electronics"</i>)\n3. <b>Customer RFM analytics</b> (e.g. <i>"Which customer segment is price sensitive?"</i>)\n\nWhat can I assist you with today?`);
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const q=$('#chatText').value.trim(); if(q) sendChat(q); });
+async function sendChat(q){
+  $('#chatText').value=''; addMsg('user', esc(q));
+  const pending = addMsg('assistant', '<span class="meta">Classifying intent &amp; retrieving grounded evidence…</span>');
+  $('#sendBtn').disabled = true;
+  try{
+    const r = await api('/api/chat', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({query:q, gemini_key: $('#gemini').value || null})});
+    const t = r.trace, cls = {PRODUCT_RECOMMENDATION:'badge-rec',POLICY_QA:'badge-policy',CUSTOMER_ANALYTICS:'badge-analytics',GUARDRAIL_OUT_OF_SCOPE:'badge-guardrail'}[t.intent]||'badge-rec';
+    let html = `<div class="meta"><span class="badge ${cls}">Intent: ${esc(t.intent)}</span> ⚡ ${t.latency_ms} ms${t.llm_engine?' • '+esc(t.llm_engine):''}</div>${esc(r.response)}`;
+    if (r.products && r.products.length){
+      html += `<div class="meta" style="margin-top:10px"><b>Grounded product recommendations</b></div><div class="products">` + r.products.map(p => `
+        <div class="product"><div class="pid">ID: ${esc(p.product_id)}</div><div class="title">${esc(p.product_title)}</div>
+        <div class="small">Category: <b>${esc(p.category)}</b> • Brand: <b>${esc(p.brand)}</b></div>
+        <div class="price">${inr(p.final_price)}</div><div class="small">⭐ ${esc(p.avg_product_rating ?? 'N/A')} / 5.0 • Discount: ${esc(p.discount_percent ?? 0)}%</div>
+        <button class="btn" style="margin-top:8px;font-size:13px" onclick="toast('Added ${esc(p.product_title).replace(/'/g,'')} to cart! 🛒')">Add to cart</button></div>`).join('') + `</div>`;
+    }
+    html += `<details><summary>🔍 Inspect agentic trace &amp; citations</summary><pre>${esc(JSON.stringify(t,null,2))}</pre></details>`;
+    pending.querySelector('.bubble').innerHTML = html;
+  }catch(err){ pending.querySelector('.bubble').innerHTML = `<span class="note error" style="display:block;margin:0">Request failed: ${esc(err.message)}</span>`; }
+  $('#sendBtn').disabled = false; pending.scrollIntoView({behavior:'smooth',block:'end'});
+}
+
+/* ---------- predictor ---------- */
+const pf = $('#predictForm');
+function syncPredict(){
+  pf.querySelectorAll('input[type=range]').forEach(r => { const s=pf.querySelector(`.val[data-for="${r.name}"]`); if(s) s.textContent=r.value; });
+  const bp=+pf.base_price.value, d=+pf.discount_percent.value; $('#finalPrice').textContent = 'Calculated final price: ' + inr(bp*(1-d/100));
+}
+pf.addEventListener('input', syncPredict); syncPredict();
+pf.addEventListener('submit', async e => {
+  e.preventDefault(); $('#predictBtn').disabled=true;
+  const body={}; new FormData(pf).forEach((v,k)=>{ body[k] = isNaN(v)||v==='' ? v : Number(v); });
+  try{
+    const r = await api('/api/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const pct=(r.probability*100).toFixed(1), kind={high:'success',moderate:'warn',low:'error'}[r.band], icon={high:'🎉',moderate:'⚠️',low:'🛑'}[r.band];
+    $('#predictResult').innerHTML = `<div class="grid grid-3">
+      <div class="card metric"><div class="k">Conversion probability</div><div class="v">${pct}%</div></div>
+      <div class="card metric"><div class="k">Predicted outcome</div><div class="v" style="font-size:20px">${r.prediction===1?'Purchased (1)':'Not purchased (0)'}</div></div>
+      <div class="card metric"><div class="k">Intervention risk</div><div class="v" style="font-size:20px">${esc(r.risk)}</div><div class="d">${r.probability>0.6?'High intent':'Cart abandonment'}</div></div></div>
+      <div class="progress"><i style="width:${pct}%"></i></div><div class="note ${kind}">${icon} ${esc(r.advice)}</div>`;
+  }catch(err){ $('#predictResult').innerHTML = `<div class="note error">${esc(err.message)}</div>`; }
+  $('#predictBtn').disabled=false;
+});
+
+/* ---------- tables ---------- */
+function table(rows, cols){
+  if(!rows.length) return '<div class="note warn">No data available.</div>';
+  cols = cols || Object.keys(rows[0]);
+  return `<table><thead><tr>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c])}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+/* ---------- personas ---------- */
+const palette = {Bronze:'#B45309',Silver:'#64748B',Gold:'#CA8A04',Platinum:'#4F46E5'};
+function scatter(canvas, pts, xk, yk){
+  const ctx=canvas.getContext('2d'), W=canvas.width, H=canvas.height, p={l:52,r:12,t:12,b:34};
+  ctx.clearRect(0,0,W,H); if(!pts.length) return;
+  const xs=pts.map(d=>+d[xk]), ys=pts.map(d=>+d[yk]);
+  const x0=Math.min(...xs), x1=Math.max(...xs), y0=Math.min(...ys), y1=Math.max(...ys);
+  const sx=v=>p.l+(v-x0)/((x1-x0)||1)*(W-p.l-p.r), sy=v=>H-p.b-(v-y0)/((y1-y0)||1)*(H-p.t-p.b);
+  ctx.strokeStyle='#E2E8F0'; ctx.fillStyle='#64748B'; ctx.font='11px sans-serif';
+  for(let i=0;i<=4;i++){ const xv=x0+(x1-x0)*i/4, yv=y0+(y1-y0)*i/4;
+    ctx.beginPath(); ctx.moveTo(sx(xv),p.t); ctx.lineTo(sx(xv),H-p.b); ctx.stroke(); ctx.fillText(Math.round(xv), sx(xv)-10, H-p.b+16);
+    ctx.beginPath(); ctx.moveTo(p.l,sy(yv)); ctx.lineTo(W-p.r,sy(yv)); ctx.stroke(); ctx.fillText(Math.round(yv), 4, sy(yv)+4); }
+  ctx.fillText(xk, W/2-30, H-6);
+  pts.forEach(d=>{ ctx.fillStyle=(palette[d.membership_level]||'#6366F1')+'B3'; ctx.beginPath(); ctx.arc(sx(+d[xk]),sy(+d[yk]),4,0,7); ctx.fill(); });
+}
+async function loadPersonas(){
+  const r = await api('/api/personas');
+  $('#personaTable').innerHTML = table(r.summary);
+  $('#personaCards').innerHTML = r.meta.map(p=>`<div class="card persona"><h4>${p.emoji} ${esc(p.title)}</h4><div class="cl">Cluster ${p.cluster} • ${esc(p.share)} of base</div><p>${esc(p.desc)}</p><hr style="border:0;border-top:1px solid var(--line)"><b style="font-size:12px">Recommended action:</b><div class="act">${esc(p.action)}</div></div>`).join('');
+  if(r.customers.length){ scatter($('#scatter1'), r.customers, 'days_since_last_purchase','avg_order_value'); scatter($('#scatter2'), r.customers, 'time_on_page','total_orders');
+    $('#legend').innerHTML = 'Membership: ' + Object.entries(palette).map(([k,c])=>`<span style="color:${c}">●</span> ${k}`).join(' &nbsp; '); }
+}
+
+/* ---------- dashboard & catalog ---------- */
+let catTimer;
+async function loadDashboard(){
+  const d = await api('/api/dashboard'); const k=d.kpis;
+  $('#kpis').innerHTML = [['Total interactions',k.interactions?.toLocaleString(),'Full dataset verified'],['Unique customers',k.customers,'RFM segmented'],['Catalog SKUs',k.skus,'Vector indexed'],['Conversion rate',k.conversion_rate+'%',k.purchases+' purchases']]
+    .map(([a,b,c])=>`<div class="card metric"><div class="k">${a}</div><div class="v">${b??'–'}</div><div class="d">${c}</div></div>`).join('');
+  const c = await api('/api/catalog?limit=1');
+  $('#catSel').innerHTML = ['All',...c.categories].map(x=>`<option>${esc(x)}</option>`).join('');
+  $('#priceSel').max = Math.ceil(c.max_price); $('#priceSel').value = Math.ceil(c.max_price);
+  ['#catSel','#priceSel','#kwSel'].forEach(s=>$(s).addEventListener('input',()=>{ clearTimeout(catTimer); catTimer=setTimeout(loadCatalog,250); }));
+  await loadCatalog();
+}
+async function loadCatalog(){
+  $('#priceVal').textContent = inr($('#priceSel').value);
+  const q = new URLSearchParams({category:$('#catSel').value, max_price:$('#priceSel').value, q:$('#kwSel').value, limit:300});
+  const r = await api('/api/catalog?'+q);
+  $('#catalogTable').innerHTML = table(r.items, ['product_id','product_title','category','brand','base_price','discount_percent','final_price','avg_product_rating','stock_level']);
+  $('#catalogCount').textContent = `Showing ${r.items.length} of ${r.matched} matching SKUs out of ${r.total} total products.`;
+}
+
+/* ---------- evaluation ---------- */
+async function loadEvaluation(){
+  const r = await api('/api/evaluation');
+  $('#evalTable').innerHTML = table(r.matrix);
+  $('#report').textContent = r.classification_report || 'classification_report.txt not available.';
+}
+</script>
+</body>
+</html>

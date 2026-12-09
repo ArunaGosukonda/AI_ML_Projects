@@ -25,12 +25,17 @@ CapStoneProject/
 │   ├── 03_rag_recommendation.ipynb       # Phase 3 & 4: Catalog Embedding & Product Search
 │   ├── 04_policy_qa.ipynb                # Phase 4: Grounded Policy Store Ingestion & QA
 │   └── 05_agentic_assistant.ipynb        # Phase 5: Multi-Tool Agent Controller & Benchmark
+├── api/
+│   └── index.py                          # FastAPI backend (Vercel serverless entrypoint)
+├── public/
+│   └── index.html                        # Single-page web UI (chat, predictor, personas, catalog, evaluation)
 ├── src/                                  # Modular Python Source Package
 │   ├── __init__.py
 │   ├── data_loader.py                    # Dynamic dataset discovery and ingestion
 │   ├── ml_pipeline.py                    # Gradient Boosting & K-Means pipelines
-│   ├── rag_engine.py                     # FAISS vector store & semantic search
-│   └── agent_controller.py               # Inspectable routing & entity extraction
+│   ├── rag_engine.py                     # Dense (MiniLM + FAISS) or sparse (TF-IDF) semantic search
+│   ├── agent_controller.py               # Inspectable routing & entity extraction
+│   └── service.py                        # Framework-free application service used by the API
 ├── outputs/                              # Evaluation outputs & model artifacts
 │   ├── classification_report.txt         # Supervised conversion model metrics
 │   ├── cluster_personas.csv              # Customer persona RFM summary
@@ -46,11 +51,56 @@ CapStoneProject/
 │   ├── data_dictionary.md                # 46-feature data dictionary (original vs engineered)
 │   ├── retail_interactions.csv           # Colab-ready dataset copy
 │   └── retail_policies.json              # Colab-ready policy copy
-├── requirements.txt                      # Pinned Python package dependencies
+├── requirements.txt                      # Slim runtime deps (FastAPI app / Vercel)
+├── requirements-notebooks.txt            # Full research stack (SentenceTransformers, FAISS, Jupyter)
+├── vercel.json                           # Vercel routing & function settings
 ├── retail_interactions.csv               # Root dataset copy for instant execution
 ├── retail_policies.json                  # Root policy copy
 └── Capstone Statement.docx               # Official Capstone Problem Statement
 ```
+
+---
+
+## Web Application (FastAPI + Vercel)
+
+The interactive assistant is a FastAPI backend (`api/index.py`) plus a single-page UI (`public/index.html`) with five views: **AI Assistant (RAG chat)**, **Conversion Predictor**, **Customer Personas (RFM)**, **Dashboard & Catalog** and **Evaluation Benchmarks**.
+
+### Run locally
+
+```bash
+pip install -r requirements-notebooks.txt      # or requirements.txt for the slim stack
+uvicorn api.index:app --reload --port 8000
+# open http://localhost:8000  (API docs at /docs)
+```
+
+### Deploy to Vercel
+
+1. In Vercel: **Add New → Project → Import** this GitHub repository.
+2. Set **Root Directory** to `Retail_Assistant_Product_Recommendation` (the repo holds several projects).
+3. Framework preset: **Other** (Vercel detects the Python function in `api/`). Leave build settings empty.
+4. Optional environment variable `GEMINI_API_KEY` to enable Gemini generation server-side.
+5. **Deploy.** Every push to `main` redeploys automatically.
+
+### Retrieval backends
+
+| Backend | Where | How it is chosen |
+|---|---|---|
+| Dense — `all-MiniLM-L6-v2` (384-dim) + FAISS cosine index | Notebooks, local runs with `requirements-notebooks.txt` | Used automatically when `sentence-transformers` and `faiss` are importable |
+| Sparse — scikit-learn TF-IDF (word 1-2 grams + char 3-5 grams), cosine | Vercel serverless (PyTorch exceeds the 250 MB function limit) | Automatic fallback; force it with `RAG_BACKEND=sparse` |
+
+Both backends return the same grounded citations (`product_id`, `policy_doc_id`) and respect the budget / category constraints extracted by the agent controller. `/api/health` reports which backend is active.
+
+### API
+
+| Method | Route | Purpose |
+|---|---|---|
+| POST | `/api/chat` | `{query, gemini_key?}` → grounded response, agentic trace, product cards |
+| POST | `/api/predict` | Interaction features → conversion probability and intervention advice |
+| GET | `/api/personas` | RFM cluster summary, persona strategies, scatter data |
+| GET | `/api/catalog` | Filterable catalog (`category`, `max_price`, `q`) |
+| GET | `/api/dashboard` | Executive KPIs |
+| GET | `/api/evaluation` | Evaluation matrix and classification report |
+| GET | `/api/health` | Backend status |
 
 ---
 
