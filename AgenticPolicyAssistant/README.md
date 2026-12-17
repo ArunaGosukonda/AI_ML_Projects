@@ -67,7 +67,7 @@ AgenticPolicyAssistant/
 ├── memory.py                                 # FAISS-backed semantic memory helpers
 ├── graph.py                                  # LangGraph StateGraph, conditional router, and nodes
 ├── eval.py                                   # Automated 8-query benchmark harness
-├── app.py                                    # CLI & local dev server entrypoint
+├── cli.py                                    # CLI & local dev server entrypoint
 ├── vercel.json                               # Vercel rewrites (/api/* -> /api/index.py)
 ├── .vercelignore                             # Excludes tests & notebooks from serverless bundle
 ├── requirements.txt                          # Lean Vercel Python dependencies
@@ -87,20 +87,20 @@ pip install -r requirements.txt
 
 ### 2. Run Local Web UI + FastAPI Server
 ```bash
-python app.py --serve --port 8000
+python cli.py --serve --port 8000
 # Open http://localhost:8000
 ```
 
 ### 3. CLI & Test Commands
 ```bash
 # Run a single policy query with step-by-step trace
-python app.py --query "What is our remote work limit? Cite and quote."
+python cli.py --query "What is our remote work limit? Cite and quote."
 
 # Run Cold Run vs. Warm Run (FAISS semantic memory hit) demo
-python app.py --warm-demo
+python cli.py --warm-demo
 
 # Run Bad doc_id Soft Error Recovery demo
-python app.py --recovery-demo
+python cli.py --recovery-demo
 
 # Run full 8-query benchmark suite
 python eval.py
